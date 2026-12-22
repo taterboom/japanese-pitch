@@ -1,0 +1,12 @@
+{
+  "name": "japanese-pitch",
+  "private": true,
+  "version": "0.2.0",
+  "description": "44san 音調ラボ: whole-sentence furigana + Tokyo pitch accent, powered by Mecari",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.cjs",
+    "dev": "node scripts/build.mjs && python3 -m http.server 8765 -d dist",
+    "deploy": "npm run build && npx wrangler@4 deploy"
+  }
+}

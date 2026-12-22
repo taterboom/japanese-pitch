@@ -1,0 +1,11 @@
+{
+  // Static single-file site: `npm run build` writes dist/index.html, wrangler publishes dist/.
+  "name": "japanese-pitch",
+  "compatibility_date": "2026-09-30",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [
+    { "pattern": "japanese-pitch.44san.com", "custom_domain": true }
+  ]
+}

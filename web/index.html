@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>44san 音調ラボ — 日语读音与音调预测</title>
+<meta name="description" content="输入任意日语，自动标注振假名和东京式高低音调，可朗读、可分享。モデルはブラウザ内で動作し、テキストは送信されません。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="44san">
+<meta property="og:title" content="44san 音調ラボ — 日本語の読みと音調予測">
+<meta property="og:description" content="整句振假名 + 东京式高低音调标注，听 + 看图对照，一眼看清从哪个音开始降。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <!-- 44san cat avatar: 44san/brand/svg/cat-fusion.svg, ids prefixed cat- -->
+    <svg class="avatar" viewBox="0 0 1024 1024" role="img" aria-label="44san"><title>44san</title><rect x="0" y="0" width="1024" height="1024" fill="#3ea7f2"/><g transform="translate(25.6,11.6) scale(0.95)"><defs><clipPath id="cat-clip"><ellipse cx="512" cy="602" rx="372" ry="334"/></clipPath><mask id="cat-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><circle cx="344.1" cy="368.8" r="23" fill="#000"/><circle cx="679.9" cy="368.8" r="23" fill="#000"/></mask></defs><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#ffb7d5" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#ffe066" /><ellipse cx="512" cy="602" rx="372" ry="334" fill="#fffdf7"/><g clip-path="url(#cat-clip)" mask="url(#cat-mask)"><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#141414" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#141414" /></g><ellipse cx="512" cy="602" rx="372" ry="334" fill="none" stroke="#141414" stroke-width="34"/><ellipse cx="304" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><ellipse cx="720" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><path d="M338.0,66.0 L206.1,412.0M206.1,412.0 L454.2,412.0M338.0,66.0 L512.0,584.0M686.0,66.0 L817.9,412.0M817.9,412.0 L569.8,412.0M686.0,66.0 L512.0,584.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" /><path d="M428.0,634.0 A42,42 0 0 0 512.0,634.0 A42,42 0 0 0 596.0,634.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+    <h1 lang="ja">音調<span class="accent">ラボ</span></h1>
+  </header>
+  <p class="sub" data-i18n="sub">输入任意日语，自动标注振假名和东京式高低音调。模型在浏览器本地运行，不上传文本。</p>
+  <div class="langs" id="langs"></div>
+
+  <div class="card">
+    <textarea id="input" lang="ja" placeholder="ここに日本語を入力…">3月1日は日曜日で祝日晴れの日でしたね。</textarea>
+    <div class="row">
+      <button class="chip" data-preset="3月1日は日曜日で祝日晴れの日でしたね。" data-i18n="preset1">例句 1</button>
+      <button class="chip" data-preset="先週頼まれた設定の件、お客さんに確認したら、今のままで大丈夫だそうです。" data-i18n="preset2">例句 2 · 工作</button>
+      <button class="chip" data-preset="娘が絵を描いてくれました。" data-i18n="preset3">例句 3 · 日常</button>
+      <div class="seg" role="group" aria-label="显示模式">
+        <button id="mode-readings" class="active" data-i18n="modeReadings">振假名</button>
+        <button id="mode-prons" data-i18n="modeProns">实际发音</button>
+      </div>
+    </div>
+    <div class="status" id="status">正在加载 Mecari 引擎…</div>
+    <div class="bar" id="bar"><div id="bar-fill"></div></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div class="card" id="output-card">
+    <div class="actions">
+      <button type="button" class="act" id="speak" aria-pressed="false"><span class="ico" aria-hidden="true">🔊</span><span data-i18n="speak">朗读</span></button>
+    </div>
+    <div id="output"><p class="empty" data-i18n="empty">模型加载完成后，这里会显示标注结果。</p></div>
+    <div class="legend">
+      <span><span class="dot high"></span><span data-i18n="legendHigh">高音</span></span>
+      <span><span class="dot low"></span><span data-i18n="legendLow">低音</span></span>
+      <span><span class="downstep">↓</span> <span data-i18n="legendDown">音调下降点</span></span>
+      <span><span class="phrase-sample" lang="ja">あ↓い</span><span data-i18n="legendPhrase">一个音调短语</span></span>
+    </div>
+  </div>
+
+  <footer>
+    <p data-i18n="footer1">音调为模型预测，不是标准答案：整句音调完全匹配率约 74%，个别句子可能标错，请结合听力判断。</p>
+    <p data-i18n="ttsNote">朗读使用浏览器自带语音，读法可能与上方标注不同。</p>
+    <p id="footer2">Powered by <a href="https://github.com/google/mecari">Mecari</a> (Apache License 2.0)</p>
+  </footer>
+</div>
+
+<script src="i18n.js"></script>
+<script src="https://google.github.io/mecari/mecari_wasm_wrapper.js"></script>
+<script src="../shared/pitch.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
