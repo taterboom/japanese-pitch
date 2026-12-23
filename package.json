@@ -4,9 +4,26 @@
   "version": "0.2.0",
   "description": "44san 音調ラボ: whole-sentence furigana + Tokyo pitch accent, powered by Mecari",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "vite build && node scripts/build.mjs",
     "test": "node --test test/*.test.cjs",
-    "dev": "node scripts/build.mjs && python3 -m http.server 8765 -d dist",
+    "data": "node scripts/dictionary.mjs",
+    "record": "node scripts/record-tokens.mjs",
+    "dev": "npm run build && vite preview --port 8765 --strictPort",
     "deploy": "npm run build && npx wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
   }
 }

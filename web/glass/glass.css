@@ -1,0 +1,11 @@
+/*
+ * Styles of the glass layer: Tailwind, for the classes the Liquid Glass kit is
+ * written in. The page's own rules (web/style.css) sit in the `app` layer,
+ * after Tailwind's reset and before its utilities, so the page keeps its look
+ * and the kit's classes still win on the kit's own elements.
+ */
+@layer theme, base, app, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./";

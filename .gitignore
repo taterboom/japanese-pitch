@@ -6,3 +6,6 @@ dist
 # Internal planning notes: kept locally, not published (this repo is public)
 STATUS.md
 tasks/
+
+# Build inputs and outputs: dictionary sources, lexicon.gz, Mecari model cache
+data/

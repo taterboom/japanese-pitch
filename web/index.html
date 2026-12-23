@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<!-- The address bar holds the sentence (#q=, or ?q= in older links): no request may carry it as a referrer. -->
+<meta name="referrer" content="no-referrer">
 <title>44san 音調ラボ — 日语读音与音调预测</title>
 <meta name="description" content="输入任意日语，自动标注振假名和东京式高低音调，可朗读、可分享。モデルはブラウザ内で動作し、テキストは送信されません。">
 <meta property="og:type" content="website">
@@ -12,54 +15,90 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <!-- 44san cat avatar: 44san/brand/svg/cat-fusion.svg, ids prefixed cat- -->
-    <svg class="avatar" viewBox="0 0 1024 1024" role="img" aria-label="44san"><title>44san</title><rect x="0" y="0" width="1024" height="1024" fill="#3ea7f2"/><g transform="translate(25.6,11.6) scale(0.95)"><defs><clipPath id="cat-clip"><ellipse cx="512" cy="602" rx="372" ry="334"/></clipPath><mask id="cat-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><circle cx="344.1" cy="368.8" r="23" fill="#000"/><circle cx="679.9" cy="368.8" r="23" fill="#000"/></mask></defs><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#ffb7d5" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#ffe066" /><ellipse cx="512" cy="602" rx="372" ry="334" fill="#fffdf7"/><g clip-path="url(#cat-clip)" mask="url(#cat-mask)"><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#141414" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#141414" /></g><ellipse cx="512" cy="602" rx="372" ry="334" fill="none" stroke="#141414" stroke-width="34"/><ellipse cx="304" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><ellipse cx="720" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><path d="M338.0,66.0 L206.1,412.0M206.1,412.0 L454.2,412.0M338.0,66.0 L512.0,584.0M686.0,66.0 L817.9,412.0M817.9,412.0 L569.8,412.0M686.0,66.0 L512.0,584.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" /><path d="M428.0,634.0 A42,42 0 0 0 512.0,634.0 A42,42 0 0 0 596.0,634.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-    <h1 lang="ja">音調<span class="accent">ラボ</span></h1>
-  </header>
-  <p class="sub" data-i18n="sub">输入任意日语，自动标注振假名和东京式高低音调。模型在浏览器本地运行，不上传文本。</p>
-  <div class="langs" id="langs"></div>
+<header class="topbar float" data-glass="panel">
+  <!-- 44san cat avatar on transparent: 44san/brand/src/make_cat.py cat(), ids prefixed cat- -->
+  <svg class="avatar" viewBox="29 18 966 966" role="img" aria-label="44san"><title>44san</title><defs><clipPath id="cat-h"><ellipse cx="512" cy="602" rx="372" ry="334"/></clipPath><mask id="cat-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><circle cx="344.1" cy="368.8" r="23" fill="#000"/><circle cx="679.9" cy="368.8" r="23" fill="#000"/></mask></defs><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#ffb7d5" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#ffe066" /><ellipse cx="512" cy="602" rx="372" ry="334" fill="#fffdf7"/><g clip-path="url(#cat-h)" mask="url(#cat-m)"><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#141414" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#141414" /></g><ellipse cx="512" cy="602" rx="372" ry="334" fill="none" stroke="#141414" stroke-width="34"/><ellipse cx="304" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><ellipse cx="720" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><path d="M338.0,66.0 L206.1,412.0M206.1,412.0 L454.2,412.0M338.0,66.0 L512.0,584.0M686.0,66.0 L817.9,412.0M817.9,412.0 L569.8,412.0M686.0,66.0 L512.0,584.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" /><path d="M428.0,634.0 A42,42 0 0 0 512.0,634.0 A42,42 0 0 0 596.0,634.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1 lang="ja">音調<span class="accent">ラボ</span></h1>
+  <select id="lang" class="lang" data-glass="select" aria-label="Language" data-i18n-label="language"></select>
+</header>
 
-  <div class="card">
-    <textarea id="input" lang="ja" placeholder="ここに日本語を入力…">3月1日は日曜日で祝日晴れの日でしたね。</textarea>
-    <div class="row">
-      <button class="chip" data-preset="3月1日は日曜日で祝日晴れの日でしたね。" data-i18n="preset1">例句 1</button>
-      <button class="chip" data-preset="先週頼まれた設定の件、お客さんに確認したら、今のままで大丈夫だそうです。" data-i18n="preset2">例句 2 · 工作</button>
-      <button class="chip" data-preset="娘が絵を描いてくれました。" data-i18n="preset3">例句 3 · 日常</button>
-      <div class="seg" role="group" aria-label="显示模式">
-        <button id="mode-readings" class="active" data-i18n="modeReadings">振假名</button>
-        <button id="mode-prons" data-i18n="modeProns">实际发音</button>
+<main class="layout">
+  <div class="primary">
+    <p class="lead" data-i18n="sub">输入任意日语，自动标注振假名和东京式高低音调。模型在浏览器本地运行，不上传文本。</p>
+
+    <section class="composer">
+      <textarea id="input" lang="ja" rows="2" spellcheck="false" autocomplete="off" autocorrect="off"
+        placeholder="ここに日本語を入力…">3月1日は日曜日で祝日晴れの日でしたね。</textarea>
+      <div class="presets">
+        <button class="chip" data-preset="3月1日は日曜日で祝日晴れの日でしたね。" data-i18n="preset1">例句 1</button>
+        <button class="chip" data-preset="先週頼まれた設定の件、お客さんに確認したら、今のままで大丈夫だそうです。" data-i18n="preset2">例句 2 · 工作</button>
+        <button class="chip" data-preset="娘が絵を描いてくれました。" data-i18n="preset3">例句 3 · 日常</button>
       </div>
-    </div>
-    <div class="status" id="status">正在加载 Mecari 引擎…</div>
-    <div class="bar" id="bar"><div id="bar-fill"></div></div>
-    <div class="error" id="error"></div>
+      <div class="status" id="status" role="status">正在加载 Mecari 引擎…</div>
+      <div class="bar" id="bar"><div id="bar-fill"></div></div>
+      <div class="error" id="error" role="alert"></div>
+    </section>
+
+    <section class="reading" id="output-card">
+      <div class="toolbar">
+        <div class="seg" data-glass="tabs" role="group" aria-label="显示模式">
+          <button id="mode-readings" class="active" aria-pressed="true" data-i18n="modeReadings">振假名</button>
+          <button id="mode-prons" aria-pressed="false" data-i18n="modeProns">实际发音</button>
+        </div>
+        <button type="button" class="act" id="speak" data-glass="clear" aria-pressed="false"><svg class="ico play" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h2.6L9.5 4v12l-3.9-3.5H3z" fill="currentColor"/><path d="M12.4 7.2a4 4 0 0 1 0 5.6M14.6 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="ico stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2.5" fill="currentColor"/></svg><span data-i18n="speak">朗读</span></button>
+      </div>
+      <div id="output"><p class="empty" data-i18n="empty">模型加载完成后，这里会显示标注结果。</p></div>
+      <div class="legend">
+        <span><span class="dot high"></span><span data-i18n="legendHigh">高音</span></span>
+        <span><span class="dot low"></span><span data-i18n="legendLow">低音</span></span>
+        <span><svg class="fall-sample" viewBox="0 0 22 12" aria-hidden="true"><line x1="2" y1="2" x2="20" y2="10"/></svg><span data-i18n="legendDown">音调下降点</span></span>
+        <span><span class="phrase-sample" lang="ja">あい</span><span data-i18n="legendPhrase">一个音调短语</span></span>
+      </div>
+
+      <div class="words" id="words">
+        <div class="words-offer" id="dict-offer">
+          <button type="button" class="act" id="dict-show" data-glass="tinted" data-i18n="dictShow">显示分词与释义</button>
+          <span class="note" id="dict-size"></span>
+        </div>
+        <div class="words-status" id="dict-status" role="status" hidden></div>
+        <div class="bar" id="dict-bar"><div id="dict-bar-fill"></div></div>
+        <div class="terms" id="terms" lang="ja"></div>
+      </div>
+    </section>
   </div>
 
-  <div class="card" id="output-card">
-    <div class="actions">
-      <button type="button" class="act" id="speak" aria-pressed="false"><span class="ico" aria-hidden="true">🔊</span><span data-i18n="speak">朗读</span></button>
+  <aside class="inspector float" id="inspector" aria-labelledby="inspector-title" data-glass="panel">
+  <div class="inspector-body">
+    <div class="inspector-head">
+      <h2 id="inspector-title" data-i18n="dictTitle">词义</h2>
+      <button type="button" class="close" id="inspector-close" aria-label="关闭" data-i18n-label="close"><span aria-hidden="true">×</span></button>
     </div>
-    <div id="output"><p class="empty" data-i18n="empty">模型加载完成后，这里会显示标注结果。</p></div>
-    <div class="legend">
-      <span><span class="dot high"></span><span data-i18n="legendHigh">高音</span></span>
-      <span><span class="dot low"></span><span data-i18n="legendLow">低音</span></span>
-      <span><span class="downstep">↓</span> <span data-i18n="legendDown">音调下降点</span></span>
-      <span><span class="phrase-sample" lang="ja">あ↓い</span><span data-i18n="legendPhrase">一个音调短语</span></span>
-    </div>
+    <div id="entry" aria-live="polite"></div>
+    <p class="credit" data-i18n="dictCredit">释义来自 JMdict；中文由模型辅助翻译，可能有误。首选义项不一定是句中的意思。</p>
   </div>
+  </aside>
+</main>
 
-  <footer>
-    <p data-i18n="footer1">音调为模型预测，不是标准答案：整句音调完全匹配率约 74%，个别句子可能标错，请结合听力判断。</p>
-    <p data-i18n="ttsNote">朗读使用浏览器自带语音，读法可能与上方标注不同。</p>
-    <p id="footer2">Powered by <a href="https://github.com/google/mecari">Mecari</a> (Apache License 2.0)</p>
-  </footer>
-</div>
+<footer>
+  <p data-i18n="footer1">音调为模型预测，不是标准答案：整句音调完全匹配率约 74%，个别句子可能标错，请结合听力判断。</p>
+  <p data-i18n="ttsNote">朗读使用浏览器自带语音，读法可能与上方标注不同。</p>
+  <p id="footer2">Powered by <a href="https://github.com/google/mecari">Mecari</a> (Apache License 2.0)</p>
+  <details id="notices">
+    <summary data-i18n="sources">数据来源与许可</summary>
+    <p lang="en">Readings and pitch: <a href="https://github.com/google/mecari">Mecari</a>, Apache License 2.0. Not an official Google product.</p>
+    <p lang="en">Dictionary: <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a> © Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG licence</a>, via <a href="https://github.com/scriptin/jmdict-simplified">jmdict-simplified</a>.</p>
+    <p lang="en">Chinese glosses © Tomoshi (Y1Z), <a href="https://github.com/tomoshi-app/tomoshi-dict-data">open data</a>, generated with AI assistance and not reviewed word by word.</p>
+    <p lang="en">Pitch Lab matched the Chinese glosses to the current JMdict senses, kept the fields it needs and added a search index. This adapted dictionary is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a id="lexicon-link" href="#notices" download>download the dictionary pack</a>.</p>
+    <p lang="en">Glass controls: <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass UI</a> © Bilal Abdullah Gürşen, MIT License, on <a href="https://www.npmjs.com/package/@ui-sdk/react">UI SDK</a> (Apache License 2.0) and <a href="https://react.dev/">React</a> (MIT License).</p>
+    <p lang="en">Inflection rules: <a href="https://github.com/johnmorrisdotca/jisho">@johnmorrisdotca/jisho</a> deinflect, MIT License.</p>
+  </details>
+</footer>
 
 <script src="i18n.js"></script>
+<script src="labels.js"></script>
 <script src="https://google.github.io/mecari/mecari_wasm_wrapper.js"></script>
 <script src="../shared/pitch.js"></script>
+<script src="../shared/engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

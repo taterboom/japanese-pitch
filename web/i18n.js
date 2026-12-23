@@ -38,7 +38,26 @@ window.I18N = (function () {
     outOfMemory: {ja:"メモリ不足",zh:"内存不足",en:"Out of memory",id:"Memori tidak cukup",ko:"메모리 부족",th:"หน่วยความจำไม่พอ",vi:"Hết bộ nhớ"},
     speak: {ja:"読み上げ",zh:"朗读",en:"Read aloud",id:"Bacakan",ko:"읽어 주기",th:"อ่านออกเสียง",vi:"Đọc to"},
     stop: {ja:"停止",zh:"停止",en:"Stop",id:"Berhenti",ko:"정지",th:"หยุด",vi:"Dừng"},
-    ttsNote: {ja:"読み上げはブラウザ内蔵の音声を使うため、上の表示と読みが違うことがあります。",zh:"朗读使用浏览器自带语音，读法可能与上方标注不同。",en:"Read-aloud uses your browser's built-in voice, so its reading may differ from the annotation above.",id:"Fitur bacakan memakai suara bawaan browser, jadi bacaannya bisa berbeda dari anotasi di atas.",ko:"읽어 주기는 브라우저 내장 음성을 사용하므로 위의 표시와 읽기가 다를 수 있습니다.",th:"การอ่านออกเสียงใช้เสียงในตัวของเบราว์เซอร์ จึงอาจอ่านต่างจากคำอธิบายด้านบน",vi:"Tính năng đọc to dùng giọng có sẵn của trình duyệt nên cách đọc có thể khác chú thích ở trên."}
+    ttsNote: {ja:"読み上げはブラウザ内蔵の音声を使うため、上の表示と読みが違うことがあります。",zh:"朗读使用浏览器自带语音，读法可能与上方标注不同。",en:"Read-aloud uses your browser's built-in voice, so its reading may differ from the annotation above.",id:"Fitur bacakan memakai suara bawaan browser, jadi bacaannya bisa berbeda dari anotasi di atas.",ko:"읽어 주기는 브라우저 내장 음성을 사용하므로 위의 표시와 읽기가 다를 수 있습니다.",th:"การอ่านออกเสียงใช้เสียงในตัวของเบราว์เซอร์ จึงอาจอ่านต่างจากคำอธิบายด้านบน",vi:"Tính năng đọc to dùng giọng có sẵn của trình duyệt nên cách đọc có thể khác chú thích ở trên."},
+    /* word lookup */
+    language: {ja:"表示言語",zh:"界面语言",en:"Language",id:"Bahasa",ko:"언어",th:"ภาษา",vi:"Ngôn ngữ"},
+    dictShow: {ja:"単語と意味を表示",zh:"显示分词与释义",en:"Show words & meanings",id:"Tampilkan kata & arti",ko:"단어와 뜻 보기",th:"แสดงคำและความหมาย",vi:"Hiện từ và nghĩa"},
+    dictSize: {ja:"初回のみ辞書（約 {mb} MB）をダウンロードします。検索は端末内で行われます。",zh:"首次需下载词库约 {mb} MB，之后在本机查词，不上传。",en:"Downloads a ~{mb} MB dictionary once. Lookups then run on your device.",id:"Mengunduh kamus ~{mb} MB sekali saja. Pencarian berjalan di perangkat Anda.",ko:"처음 한 번 사전(약 {mb}MB)을 내려받습니다. 검색은 기기에서 실행됩니다.",th:"ดาวน์โหลดพจนานุกรม ~{mb} MB ครั้งเดียว การค้นหาทำงานในเครื่องของคุณ",vi:"Tải từ điển ~{mb} MB một lần. Việc tra từ chạy trên thiết bị của bạn."},
+    dictDownloading: {ja:"辞書をダウンロード中",zh:"正在下载词库",en:"Downloading dictionary",id:"Mengunduh kamus",ko:"사전 다운로드 중",th:"กำลังดาวน์โหลดพจนานุกรม",vi:"Đang tải từ điển"},
+    dictOpening: {ja:"辞書を読み込み中…",zh:"正在打开词库…",en:"Opening dictionary…",id:"Membuka kamus…",ko:"사전 여는 중…",th:"กำลังเปิดพจนานุกรม…",vi:"Đang mở từ điển…"},
+    dictBusy: {ja:"単語に分けています…",zh:"正在分词…",en:"Finding words…",id:"Mencari kata…",ko:"단어 찾는 중…",th:"กำลังแยกคำ…",vi:"Đang tách từ…"},
+    dictFailed: {ja:"辞書を読み込めませんでした。読みと音調には影響しません。",zh:"词库加载失败，读音和音调不受影响。",en:"The dictionary could not be loaded. Readings and pitch still work.",id:"Kamus gagal dimuat. Bacaan dan aksen nada tetap berfungsi.",ko:"사전을 불러오지 못했습니다. 읽기와 음조는 그대로 사용할 수 있습니다.",th:"โหลดพจนานุกรมไม่สำเร็จ การอ่านและระดับเสียงยังใช้งานได้",vi:"Không tải được từ điển. Cách đọc và trọng âm vẫn hoạt động."},
+    retry: {ja:"再試行",zh:"重试",en:"Try again",id:"Coba lagi",ko:"다시 시도",th:"ลองอีกครั้ง",vi:"Thử lại"},
+    dictTitle: {ja:"単語",zh:"词义",en:"Word",id:"Kata",ko:"단어",th:"คำ",vi:"Từ"},
+    dictHint: {ja:"文中の語をタップすると、辞書形と意味が表示されます。",zh:"点句子里的词，在这里看原形和释义。",en:"Tap a word in the sentence to see its dictionary form and meaning.",id:"Ketuk kata dalam kalimat untuk melihat bentuk kamus dan artinya.",ko:"문장 속 단어를 누르면 기본형과 뜻이 표시됩니다.",th:"แตะคำในประโยคเพื่อดูรูปพจนานุกรมและความหมาย",vi:"Chạm vào một từ trong câu để xem dạng từ điển và nghĩa."},
+    unknown: {ja:"辞書に見つかりませんでした。",zh:"词典里没有这个词。",en:"Not in the dictionary.",id:"Tidak ada di kamus.",ko:"사전에 없는 단어입니다.",th:"ไม่พบในพจนานุกรม",vi:"Không có trong từ điển."},
+    inText: {ja:"文中",zh:"句中",en:"In text",id:"Dalam teks",ko:"문장에서",th:"ในประโยค",vi:"Trong câu"},
+    partOf: {ja:"表現",zh:"所在表达",en:"Part of",id:"Bagian dari",ko:"표현",th:"ส่วนหนึ่งของ",vi:"Thuộc cụm"},
+    moreSenses: {ja:"すべての意味",zh:"全部义项",en:"All senses",id:"Semua arti",ko:"모든 뜻",th:"ความหมายทั้งหมด",vi:"Tất cả nghĩa"},
+    otherMatches: {ja:"ほかの候補",zh:"其他候选",en:"Other matches",id:"Kandidat lain",ko:"다른 후보",th:"ตัวเลือกอื่น",vi:"Kết quả khác"},
+    dictCredit: {ja:"語義は JMdict より。先頭の語義が文中の意味とは限りません。",zh:"释义来自 JMdict；中文由模型辅助翻译，可能有误。首选义项不一定是句中的意思。",en:"Definitions from JMdict. The first sense is not always the one meant here.",id:"Definisi dari JMdict. Arti pertama belum tentu yang dimaksud di sini.",ko:"뜻풀이는 JMdict에서 가져왔습니다. 첫 번째 뜻이 문장 속 의미와 다를 수 있습니다.",th:"คำจำกัดความจาก JMdict ความหมายแรกอาจไม่ใช่ความหมายในประโยคนี้",vi:"Định nghĩa từ JMdict. Nghĩa đầu tiên chưa chắc là nghĩa trong câu này."},
+    close: {ja:"閉じる",zh:"关闭",en:"Close",id:"Tutup",ko:"닫기",th:"ปิด",vi:"Đóng"},
+    sources: {ja:"データの出典とライセンス",zh:"数据来源与许可",en:"Sources & licenses",id:"Sumber & lisensi",ko:"출처 및 라이선스",th:"แหล่งข้อมูลและสัญญาอนุญาต",vi:"Nguồn & giấy phép"}
   };
   var lang = "zh";
   try {
@@ -61,9 +80,11 @@ window.I18N = (function () {
     var f2 = document.getElementById("footer2");
     if (f2) f2.innerHTML = t("footer2").replace("{mecari}",
       '<a href="https://github.com/google/mecari">Mecari</a>');
-    document.querySelectorAll(".langs button").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+    document.querySelectorAll("[data-i18n-label]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-label")));
     });
+    var pick = document.getElementById("lang");
+    if (pick) pick.value = lang;
   }
   function setLang(l) {
     if (!D.title[l]) return;
@@ -73,16 +94,15 @@ window.I18N = (function () {
     document.dispatchEvent(new CustomEvent("pitchlab-lang"));
   }
   document.addEventListener("DOMContentLoaded", function () {
-    var box = document.getElementById("langs");
-    if (box) {
+    var pick = document.getElementById("lang");
+    if (pick) {
       LANGS.forEach(function (pair) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = pair[1];
-        b.setAttribute("data-lang", pair[0]);
-        b.addEventListener("click", function () { setLang(pair[0]); });
-        box.appendChild(b);
+        var o = document.createElement("option");
+        o.value = pair[0];
+        o.textContent = pair[1];
+        pick.appendChild(o);
       });
+      pick.addEventListener("change", function () { setLang(pick.value); });
     }
     apply();
   });
