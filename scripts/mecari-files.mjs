@@ -7,17 +7,19 @@ import { fileURLToPath } from "node:url";
 
 const vendor = fileURLToPath(new URL("../vendor/mecari/", import.meta.url));
 const cache = fileURLToPath(new URL("../data/mecari/", import.meta.url));
-const RELEASE = "https://github.com/google/mecari/releases/download/models-20261217/";
+/** The models' release tag. The demo site says which one it serves in models/version.json. */
+export const RELEASE_TAG = "models-20261223";
+const RELEASE = `https://github.com/google/mecari/releases/download/${RELEASE_TAG}/`;
 
 export const ENGINE = ["mecari_wasm_wrapper.js", "mecari_wasm_wrapper.wasm"];
 export const ALIGNER = "mecari_pron_aligner.bin";
-export const MODELS = { readings: "mecari_readings_pitch.bin.xz", prons: "mecari_prons_pitch.bin.xz" };
-const SHA256 = {
-  "mecari_wasm_wrapper.js": "4d39ceed35a60c90e8109eaf127041b75f8feb3f65ac979aebe89725f73d2c0c",
-  "mecari_wasm_wrapper.wasm": "f6267a77c62c29bf740e66d3fa2cad2df4f399ebc7ca741bdf81878c5daa7246",
+export const MODELS = { readings: "mecari_readings_pitch.bin", prons: "mecari_prons_pitch.bin" };
+export const SHA256 = {
+  "mecari_wasm_wrapper.js": "04709357ae5ae9154791927eaba222d10b12348ab5fd121afb0bb40d74581e76",
+  "mecari_wasm_wrapper.wasm": "e013585be348090168d819dc746f496c511c9baa0c408fd1f2e4f166a3bd3930",
   "mecari_pron_aligner.bin": "f6a09e04b7f64de71424ea3ba7734a7b0a1ebd7dbe18495ff9d0befc42463918",
-  "mecari_readings_pitch.bin.xz": "6432854b18cd850b2f3108121c892c431891884235fb7aadbbc3155e015d7234",
-  "mecari_prons_pitch.bin.xz": "661a8400f6e15a846ba435a8cb00023c32d87fa724ef3b0850cb06c93bcef3d8",
+  "mecari_readings_pitch.bin": "dd09fba8916d40eff1c0690c7c7e76ed352d993841f28f48bd176e2d527f61ea",
+  "mecari_prons_pitch.bin": "68955f7727927082857a9aa70e67cd40dfe916f0de6379a8996146db7a1031b9",
 };
 /** Names this set: a new engine or model is a new folder, so no visitor ever gets half of each. */
 export const VERSION = createHash("sha256").update(Object.values(SHA256).join()).digest("hex").slice(0, 8);

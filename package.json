@@ -5,6 +5,7 @@
   "description": "44san 音調ラボ: whole-sentence furigana + Tokyo pitch accent, powered by Mecari",
   "scripts": {
     "build": "vite build && node scripts/build.mjs",
+    "build:extension": "vite build --outDir ../../dist-extension && node scripts/build-extension.mjs",
     "test": "node --test test/*.test.cjs",
     "data": "node scripts/dictionary.mjs",
     "record": "node scripts/record-tokens.mjs",

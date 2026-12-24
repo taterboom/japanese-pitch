@@ -1,0 +1,14 @@
+{
+  "name": {
+    "message": "44san Pitch Lab — trọng âm & tra từ tiếng Nhật"
+  },
+  "description": {
+    "message": "Chọn tiếng Nhật trên bất kỳ trang nào: furigana, trọng âm Tokyo, nghĩa của từ, đọc to. Chạy ngoại tuyến, không gửi văn bản đi."
+  },
+  "menu": {
+    "message": "Trọng âm và nghĩa của “%s”"
+  },
+  "action": {
+    "message": "Hiện trọng âm và nghĩa của phần tiếng Nhật đã chọn"
+  }
+}

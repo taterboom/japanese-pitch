@@ -84,14 +84,15 @@
 
 <footer>
   <p data-i18n="footer1">音调为模型预测，不是标准答案：整句音调完全匹配率约 74%，个别句子可能标错，请结合听力判断。</p>
-  <p data-i18n="ttsNote">朗读使用浏览器自带语音，读法可能与上方标注不同。</p>
+  <p data-i18n="ttsNote">朗读使用浏览器自带语音，读法可能与标注不同。</p>
+  <p><a href="privacy.html" data-i18n="privacy">隐私说明</a></p>
   <p id="footer2">Powered by <a href="https://github.com/google/mecari">Mecari</a> (Apache License 2.0)</p>
   <details id="notices">
     <summary data-i18n="sources">数据来源与许可</summary>
     <p lang="en">Readings and pitch: <a href="https://github.com/google/mecari">Mecari</a>, Apache License 2.0. Not an official Google product.</p>
-    <p lang="en">Dictionary: <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a> © Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG licence</a>, via <a href="https://github.com/scriptin/jmdict-simplified">jmdict-simplified</a>.</p>
+    <p lang="en">Dictionary: <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a> and, for names, <a href="https://www.edrdg.org/enamdict/enamdict_doc.html">JMnedict</a> © Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG licence</a>, via <a href="https://github.com/scriptin/jmdict-simplified">jmdict-simplified</a>.</p>
     <p lang="en">Chinese glosses © Tomoshi (Y1Z), <a href="https://github.com/tomoshi-app/tomoshi-dict-data">open data</a>, generated with AI assistance and not reviewed word by word.</p>
-    <p lang="en">Pitch Lab matched the Chinese glosses to the current JMdict senses, kept the fields it needs and added a search index. This adapted dictionary is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a id="lexicon-link" href="#notices" download>download the dictionary pack</a>.</p>
+    <p lang="en">Pitch Lab matched the Chinese glosses to the current JMdict senses, kept the entries and fields it needs and added a search index. This adapted dictionary is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a id="lexicon-link" href="#notices" download>download the dictionary pack</a>.</p>
     <p lang="en">Glass controls: <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass UI</a> © Bilal Abdullah Gürşen, MIT License, on <a href="https://www.npmjs.com/package/@ui-sdk/react">UI SDK</a> (Apache License 2.0) and <a href="https://react.dev/">React</a> (MIT License).</p>
     <p lang="en">Inflection rules: <a href="https://github.com/johnmorrisdotca/jisho">@johnmorrisdotca/jisho</a> deinflect, MIT License.</p>
   </details>
@@ -99,9 +100,8 @@
 
 <script src="i18n.js"></script>
 <script src="labels.js"></script>
-<script src="mecari/mecari_wasm_wrapper.js"></script>
+<script src="../shared/rpc.js"></script>
 <script src="../shared/pitch.js"></script>
-<script src="../shared/engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

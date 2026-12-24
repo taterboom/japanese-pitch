@@ -145,9 +145,10 @@ test("unlisted words, whitespace and punctuation", { skip }, () => {
 // Real model output, recorded by scripts/record-tokens.mjs.
 const fixtures = join(__dirname, "fixtures");
 const { cases } = JSON.parse(readFileSync(join(fixtures, "lookup-cases.json"), "utf8"));
-const recorded = JSON.parse(readFileSync(join(fixtures, "tokens.json"), "utf8"));
+const recordings = { readings: "tokens.json", prons: "tokens-prons.json" };
+for (const mode in recordings) recordings[mode] = JSON.parse(readFileSync(join(fixtures, recordings[mode]), "utf8"));
 
-function mismatches(text, list) {
+function mismatches(text, list, recorded) {
   assert.ok(recorded[text], "no recorded tokens for " + text + ": run `npm run record`");
   const groups = segment(recorded[text].map(([surface, parts, leadingWhitespace]) => ({
     surface, leadingWhitespace: leadingWhitespace || "",
@@ -155,7 +156,7 @@ function mismatches(text, list) {
   })));
   const wrong = [];
   let from = 0;
-  for (const [surface, headword, reading] of list) {
+  for (const [surface, headword, reading, meaning] of list) {
     const at = groups.findIndex((g, i) => i >= from && g.surface === surface);
     if (at < 0) { wrong.push(`${surface}: not a group in [${groups.map(g => g.surface).join("|")}]`); continue; }
     from = at + 1;
@@ -164,16 +165,30 @@ function mismatches(text, list) {
     if ((top?.headword !== headword && top?.kanji !== headword) || (reading && top.reading !== reading)) {
       wrong.push(`${surface}: got ${top ? top.headword + "【" + top.reading + "】" : "nothing"}, want ${headword}${reading ? "【" + reading + "】" : ""}`);
     }
+    const gloss = top?.senses[0]?.en[0];
+    if (meaning && !gloss?.startsWith(meaning)) wrong.push(`${surface}: got "${gloss}", want "${meaning}"`);
   }
   return wrong;
 }
 
-test("recorded sentences: every expected word is found with the right entry first", { skip }, () => {
-  const wrong = cases.flatMap(c => mismatches(c.text, c.expect).map(m => c.text + "  " + m));
-  assert.deepEqual(wrong, []);
-});
+// Long vowels and particles are written differently in the two (しよう しよー, は わ): what the
+// words are must not depend on it.
+for (const mode in recordings) {
+  test(`recorded sentences (${mode}): every expected word is found with the right entry first`, { skip }, () => {
+    const wrong = cases.flatMap(c => mismatches(c.text, c.expect, recordings[mode]).map(m => c.text + "  " + m));
+    assert.deepEqual(wrong, []);
+  });
+}
 
-test("recorded sentences: known gaps", { skip, todo: "names (no JMnedict) and number + counter splits" }, () => {
-  const wrong = cases.flatMap(c => mismatches(c.text, c.todo || []).map(m => c.text + "  " + m));
-  assert.deepEqual(wrong, []);
+test("names: only where the dictionary has nothing, and as the model read them", { skip }, () => {
+  const [tanaka] = dict.lookup("田中", "たなか");
+  assert.deepEqual([tanaka.reading, tanaka.pos, tanaka.senses], ["たなか", ["surname", "place"], []]);
+  assert.deepEqual(dict.lookup("田中", "やまだ"), []);
+  // 東京 and 雨 are names too, but the dictionary explains them.
+  for (const word of ["東京", "雨"]) assert.ok(dict.lookup(word)[0].senses.length, word);
+  // A name can take several tokens, unless they are words with hiragana between them.
+  assert.deepEqual(words("|能登/のと 半島/はんとう で").map(([s]) => s), ["能登半島", "で"]);
+  assert.deepEqual(words("|丘/おか の |上/うえ").map(([s]) => s), ["丘", "の", "上"]);
+  // Nothing in the list: still nothing, not the nearest name.
+  assert.equal(words("|田中/やまだ")[0][1], undefined);
 });

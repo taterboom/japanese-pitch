@@ -1,6 +1,6 @@
 /*
  * Pitch phrase computation from Mecari tokens. Pure: no DOM, no engine.
- * Shared by web/ and (later) extension/. Unit-tested in test/pitch.test.cjs.
+ * Shared by web/ and extension/. Unit-tested in test/pitch.test.cjs.
  *
  * Pitch semantics (verified on 橋[2]/箸[1]/端[0] and the official example):
  *   accentType = mora position (1-based, within the part) after which pitch
@@ -8,16 +8,16 @@
  *   phrase. Within a phrase pitch starts low, rises, and drops after the
  *   nucleus; a phrase whose first mora is the nucleus starts high.
  *
- * tokens: [{surface, parts:[{pron, phraseStart, accentType}]}]
+ * tokens: [{surface, parts:[{phraseStart, accentType, moras:[kana] | null}]}], null for punctuation
  * returns: [{punct}] | [{moras:[kana], downstepAt:int(-1 = none), pitch:["H"|"L"]}]
  */
 /* ---------- pure pitch computation (also unit-tested in Node) ---------- */
-function computePhrases(tokens, splitMoras, isSpecial) {
+function computePhrases(tokens) {
   var phrases = [];
   var cur = null;
   tokens.forEach(function (tok) {
     tok.parts.forEach(function (part) {
-      if (isSpecial(part.pron)) {
+      if (!part.moras) {
         cur = null;
         phrases.push({ punct: tok.surface });
         return;
@@ -26,7 +26,7 @@ function computePhrases(tokens, splitMoras, isSpecial) {
         cur = { moras: [], downstepAt: -1 };
         phrases.push(cur);
       }
-      var moras = splitMoras(part.pron);
+      var moras = part.moras;
       if (part.accentType > 0 && cur.downstepAt < 0) {
         cur.downstepAt = cur.moras.length + Math.min(part.accentType, moras.length) - 1;
       }

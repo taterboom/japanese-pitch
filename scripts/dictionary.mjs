@@ -1,8 +1,8 @@
-// Build data/lexicon.gz: JMdict (English) + Chinese glosses, with a lookup index.
+// Build data/lexicon.gz: JMdict (English) + Chinese glosses + JMnedict names, with a lookup index.
 // Build-time only (Node 24, curl, tar). Nothing here runs in the browser.
 //
-// Sources, both CC BY-SA 4.0 and pinned by checksum:
-//   JMdict / EDRDG via scriptin/jmdict-simplified      https://www.edrdg.org/edrdg/licence.html
+// Sources, all CC BY-SA 4.0 and pinned by checksum:
+//   JMdict, JMnedict / EDRDG via scriptin/jmdict-simplified      https://www.edrdg.org/edrdg/licence.html
 //   Chinese glosses © Tomoshi (Y1Z), AI-assisted        https://github.com/tomoshi-app/tomoshi-dict-data
 // The result is an adaptation and is shared under CC BY-SA 4.0 as well.
 //
@@ -26,6 +26,9 @@ mkdirSync(cache, { recursive: true });
 const JMDICT = { repo: "scriptin/jmdict-simplified", tag: "3.6.2+20261221203755",
   file: "jmdict-eng-3.6.2+20261221203755.json.tgz", member: "jmdict-eng-3.6.2.json",
   sha256: "ac3fecb5dd2f9d0c6440cf8bb72046d5d3677f8380151ace52c213d70c43c481" };
+const JMNEDICT = { repo: JMDICT.repo, tag: JMDICT.tag,
+  file: "jmnedict-all-3.6.2+20261221203755.json.tgz", member: "jmnedict-all-3.6.2.json",
+  sha256: "9f51ebfe784fcc7eb017e8d77b1b345fd86b18c93a456a6f60bba1980df4b041" };
 const TOMOSHI = { repo: "tomoshi-app/tomoshi-dict-data", tag: "v2026-11-16",
   file: "tomoshi-dict-open.db.zst",
   sha256: "793d26a8963bff8b4dc39e83190d6f1608449f25aa5a8b5f9163c44e8c39b684" };
@@ -115,8 +118,35 @@ function align(en, record) {
   return { zh, ranked, how: to };
 }
 
+const unpacked = source => JSON.parse(execFileSync("tar", ["-xOzf", snapshot(source), source.member], { maxBuffer: 512 * 1024 * 1024 }));
+
+// Surnames, places, stations and given names: spelling -> its readings, each with what it
+// can be the name of. Companies, works and whole persons are left out. So are names in
+// hiragana: a piece of grammar the dictionary does not list (してるよ) looks just like one,
+// and is far more common.
+const NAMES = { surname: 1, place: 2, station: 4, given: 8, fem: 8, masc: 8 };
+function nameRows() {
+  const names = new Map();
+  for (const word of unpacked(JMNEDICT).words) {
+    const kinds = word.translation.flatMap(t => t.type).reduce((bits, type) => bits | (NAMES[type] || 0), 0);
+    if (!kinds) continue;
+    for (const { text } of word.kanji.length ? word.kanji : word.kana) {
+      const key = text.normalize("NFKC");
+      if (/^[ぁ-ゖー]+$/.test(key)) continue;
+      if (!names.has(key)) names.set(key, new Map());
+      const readings = names.get(key);
+      for (const kana of word.kana) {
+        if (word.kanji.length && !kana.appliesToKanji.some(k => k === "*" || k === text)) continue;
+        readings.set(kana.text, readings.get(kana.text) | kinds);
+      }
+    }
+  }
+  return [...names.keys()].filter(key => names.get(key).size).sort()
+    .map(key => JSON.stringify([key, ...[...names.get(key)].flat()]));
+}
+
 function pack(db) {
-  const jm = JSON.parse(execFileSync("tar", ["-xOzf", snapshot(JMDICT), JMDICT.member], { maxBuffer: 200 * 1024 * 1024 }));
+  const jm = unpacked(JMDICT);
   if (jm.languages.join() !== "eng" || jm.commonOnly) throw Error("Expected the full English JMdict");
   const query = db.prepare("SELECT data FROM entries WHERE id = ?");
   const lines = [], index = new Map();
@@ -144,18 +174,22 @@ function pack(db) {
       ]), ranked
     ]));
   }
-  // Line 1: number of entries. Line 2: number of index keys. Then one JSON row per
-  // entry, then one row per key: the NFKC key followed by zero-based entry numbers,
-  // sorted by JS string order so the reader can binary-search without decoding all.
+  // Line 1: number of entries. Line 2: number of index keys. Line 3: number of names.
+  // Then one JSON row per entry, then one row per key: the NFKC key followed by zero-based
+  // entry numbers, then one row per name: the NFKC spelling followed by pairs of a reading
+  // and its kinds (NAMES). Keys and names are each sorted by JS string order, so the
+  // reader can binary-search without decoding all.
   const entries = lines.length;
   for (const key of [...index.keys()].sort()) lines.push(JSON.stringify([key, ...index.get(key)]));
-  lines.unshift(entries, index.size);
+  const names = nameRows();
+  for (const name of names) lines.push(name);
+  lines.unshift(entries, index.size, names.length);
   const bytes = Buffer.from(lines.join("\n") + "\n");
   const gzip = gzipSync(bytes, { level: 9 });
   const sha256 = createHash("sha256").update(gzip).digest("hex");
   writeFileSync(data + "lexicon.gz.tmp", gzip);
   renameSync(data + "lexicon.gz.tmp", data + "lexicon.gz");
-  const meta = { jmdict: JMDICT.tag, tomoshi: TOMOSHI.tag, ...count, keys: index.size,
+  const meta = { jmdict: JMDICT.tag, jmnedict: JMNEDICT.tag, tomoshi: TOMOSHI.tag, ...count, keys: index.size, names: names.length,
     bytes: bytes.length, gzip: gzip.length, sha256 };
   writeFileSync(data + "lexicon.json", JSON.stringify(meta, null, 2) + "\n");
   console.log("data/lexicon.gz", meta);

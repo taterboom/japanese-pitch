@@ -1,0 +1,79 @@
+/* The panel is one flat sheet: what the site shows in cards, here one under the other.
+   Every control is glass; the text is not. What there is to know is on the settings page. */
+@layer app {
+  html, body { background: var(--surface); min-height: 0; }
+  /* No bar that comes and goes while the panel grows, and no scrolling but the reader's own. */
+  html { scrollbar-width: none; overflow-anchor: none; }
+  body { padding: 0; }
+  .panel { font-size: 14px; padding: 12px 14px 14px; }
+  .panel .toolbar { display: flex; align-items: center; gap: 5px; margin: 0 0 8px; }
+  .panel .toolbar .act { margin-left: 0; }
+  .panel .toolbar :is(#history, #history + .glass-slot > *) { margin-left: auto; }
+  /* On the history page the panel is part of the page. */
+  .embedded .toolbar :is(#history, #settings, #panel-close, #history + .glass-slot, #settings + .glass-slot, #panel-close + .glass-slot) { display: none; }
+  .panel .toolbar #panel-close + .glass-slot > * { margin-left: 0; }
+  /* As high as the round buttons beside them; the kit's smallest is a step larger. */
+  .panel .seg, .panel .seg + .glass-slot > * { gap: 2px !important; padding: 4px; }
+  .panel :is(.seg, .seg + .glass-slot) button { height: 24px !important; padding: 0 8px !important; font-size: 11.5px !important; }
+  /* A button that is only its icon, before the glass is there: its name is for a screen reader. */
+  .act[data-glass-icon] { padding: 8px; }
+  .act[data-glass-icon] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .panel textarea { display: none; margin-bottom: 8px; font-size: 16px; padding: 8px 12px;
+    max-height: 200px; /* not a share of the window: the window is as high as what is in it */ }
+  .asks .panel textarea { display: block; }
+  /* Loading shows; "ready" is what the panel looks like when it is. */
+  .panel .status { display: none; }
+  .panel:not(:has(.phrase)) .status:has(+ .bar.on) { display: block; }
+  /* The bar has its place under the toolbar and moves nothing. A short wait does not show it. */
+  .panel { position: relative; }
+  .panel #bar { position: absolute; top: 47px; left: 14px; right: 14px; height: 2px; margin: 0; }
+  .panel #bar.on { animation: appear .2s .25s both; }
+  @keyframes appear { from { opacity: 0; } }
+  .panel :is(#output, #words, #inspector) { transition: opacity .2s; }
+  .waiting .panel :is(#output, #words, #inspector) { opacity: 0; }
+  .panel .note { margin-bottom: 6px; }
+
+  /* The site's sizes, a step smaller: this is a glance beside someone else's page. */
+  .panel .token { padding: 1px 2px 2px; border-radius: 7px; }
+  .panel .ruby-line { margin: 0 -2px 2px; }
+  .panel .ruby-unit .rt { font-size: 11px; min-height: 17px; }
+  .panel .ruby-unit .base { font-size: 18px; }
+  .panel .pitch-line { gap: 6px; margin-top: 10px; }
+  .panel .phrase { padding: 7px 8px 5px; border-radius: 12px; }
+  .panel .mora { min-width: 22px; border-radius: 6px; }
+  .panel .dot-zone { height: 21px; }
+  .panel .dot { width: 9px; height: 9px; }
+  .panel .dot.high { transform: translateY(-5px); }
+  .panel .dot.low { transform: translateY(5px); }
+  .panel .kana { font-size: 15px; height: 22px; }
+  .panel .downstep { font-size: 14px; line-height: 22px; height: 43px; padding-top: 21px; width: 5px; }
+  .panel .punct { font-size: 15px; line-height: 22px; height: 22px; margin: 28px 0 5px; }
+  .panel .line + .line { margin-top: 12px; padding-top: 10px; }
+
+  .panel .words { margin-top: 12px; padding-top: 10px; }
+  .panel .terms { gap: 5px; }
+  .panel .terms button { font-size: 14px; padding: 4px 8px; border-radius: 8px; }
+  .panel .terms .separator { font-size: 14px; }
+  .panel .word { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+  /* No text yet: nothing to divide into words. */
+  .panel:not(:has(#terms > *)) :is(.word, .words:not(:has(#dict-status:not([hidden])))) { display: none; }
+  .panel .hint { font-size: 14px; }
+  .panel .caption { font-size: 12px; margin-bottom: 5px; }
+  .panel .caption strong { font-size: 14px; }
+  .panel .entry-head h3 { font-size: 22px; }
+  .panel .entry-head :is(.reading-kana, .kanji) { font-size: 15px; }
+  .panel .tags { margin-top: 5px; }
+  .panel .pos { font-size: 11px; padding: 1px 8px; }
+  .panel .part-of { margin-top: 9px; padding: 7px 10px; border-radius: 10px; }
+  .panel .part-of .phrase-word { font-size: 15px; }
+  .panel .part-of .gloss { font-size: 13px; }
+  .panel .meanings { margin-top: 6px; }
+  .panel .meanings li { margin-top: 6px; }
+  .panel .meanings li::before { font-size: 12px; padding-top: 2px; }
+  .panel .meanings p:first-child { font-size: 15px; }
+  .panel .meanings p + p { font-size: 13px; }
+  .panel .variants button { font-size: 14px; padding: 5px 9px; }
+  .panel .variants .preview { font-size: 12px; }
+  .panel .word details { margin-top: 8px; }
+  .panel .word summary { cursor: pointer; font-size: 13px; color: var(--accent-ink); }
+}

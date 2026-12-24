@@ -17,6 +17,7 @@ import { GlassButton } from "./liquid-glass/glass-button";
 import { GlassCard } from "./liquid-glass/glass-card";
 import { GlassSelect } from "./liquid-glass/glass-select";
 import { GlassTabs } from "./liquid-glass/glass-tabs";
+import { Switch } from "./liquid-glass/controls/Switch";
 
 /** What `read` says about `el`, read again whenever anything in `el` changes. */
 function useWatch<T extends Element>(el: T, read: (el: T) => string): string {
@@ -35,7 +36,10 @@ function Markup({ html }: { html: string }) {
   return <span className="contents" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** A plain <button data-glass="clear | tinted">: its label, its icon (the <svg> it shows), pressed and disabled. */
+/**
+ * A plain <button data-glass="clear | tinted">: its label, its icon (the <svg> it shows), pressed and disabled.
+ * With data-glass-icon the icon stands alone, and the label is only its name.
+ */
 function Button({ plain }: { plain: HTMLButtonElement }) {
   const state = useWatch(plain, (el) => {
     const icon = [...el.querySelectorAll("svg")].find((svg) => getComputedStyle(svg).display !== "none");
@@ -50,18 +54,21 @@ function Button({ plain }: { plain: HTMLButtonElement }) {
   const { label, icon, on, gone, disabled } = JSON.parse(state);
   if (gone) return null;
   const tinted = plain.dataset.glass === "tinted" || on;
+  const bare = plain.dataset.glassIcon !== undefined;
   return (
     <GlassButton
       size={(plain.dataset.glassSize as "sm" | "md") || "md"}
       material={tinted ? "tinted" : "clear"}
-      className={tinted ? "glass-accent" : ""}
+      className={`${tinted ? "glass-accent" : ""} ${bare ? "aspect-square gap-0! px-0!" : ""}`}
+      aria-label={bare ? label! : undefined}
+      title={bare ? label! : undefined}
       icon={icon ? <Markup html={icon} /> : undefined}
       iconPosition="start"
       aria-pressed={plain.hasAttribute("aria-pressed") ? on : undefined}
       disabled={disabled}
       onClick={() => plain.click()}
     >
-      {label}
+      {bare ? null : label}
     </GlassButton>
   );
 }
@@ -123,7 +130,7 @@ function Modes({ plain }: { plain: HTMLElement }) {
   return (
     <GlassTabs
       aria-label={name}
-      size="md"
+      size={(plain.dataset.glassSize as "sm" | "md") || "md"}
       value={wanted ?? actual}
       onValueChange={(id) => id !== (wanted ?? actual) && setWanted(id)}
       options={options.map((o) => ({ value: o.value, label: o.label }))}
@@ -206,6 +213,20 @@ function Languages({ plain }: { plain: HTMLSelectElement }) {
   );
 }
 
+/** A plain <button role="switch">. */
+function Toggle({ plain }: { plain: HTMLButtonElement }) {
+  const on = useWatch(plain, (el) => el.getAttribute("aria-checked")!) === "true";
+  const name = useWatch(plain, (el) => el.getAttribute("aria-label") || "");
+  const box = useRef<HTMLSpanElement>(null);
+  // The kit names its switch only by a label it draws itself; here the page has drawn one.
+  useEffect(() => box.current!.querySelector("[role=switch]")?.setAttribute("aria-label", name), [name]);
+  return (
+    <span ref={box} className="inline-flex shrink-0">
+      <Switch label="" checked={on} color={getComputedStyle(plain).getPropertyValue("--accent").trim()} onChange={() => plain.click()} />
+    </span>
+  );
+}
+
 /**
  * A panel of the page that floats over content (the top bar, the word sheet), as a card of
  * frosted glass around what it already holds. The card takes the panel's classes, and with them
@@ -250,7 +271,7 @@ function sweep() {
       slot = document.createElement("span");
       slot.className = "glass-slot";
       plain.after(slot);
-      node = kind === "tabs" ? <Modes plain={plain} /> : kind === "select" ? <Languages plain={plain as HTMLSelectElement} /> : <Button plain={plain as HTMLButtonElement} />;
+      node = kind === "tabs" ? <Modes plain={plain} /> : kind === "switch" ? <Toggle plain={plain as HTMLButtonElement} /> : kind === "select" ? <Languages plain={plain as HTMLSelectElement} /> : <Button plain={plain as HTMLButtonElement} />;
     }
     skins = [...skins, { key: ++count, slot, node, plain }];
     changed = true;

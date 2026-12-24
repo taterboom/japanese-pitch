@@ -1,7 +1,7 @@
 /*
  * Display names for dictionary tags: [Chinese, English]. Interface languages
  * other than Chinese use the English column, as the definitions do.
- * POS: JMdict part-of-speech codes. PATH: the inflection steps shared/lookup.js
+ * POS: JMdict part-of-speech codes, and what a name can name (shared/lookup.js). PATH: the inflection steps shared/lookup.js
  * reports between a dictionary form and the word in the sentence.
  */
 window.LABELS = {
@@ -20,7 +20,9 @@ window.LABELS = {
     "aux": ["助动词", "auxiliary"], "aux-v": ["补助动词", "auxiliary verb"],
     "aux-adj": ["补助形容词", "auxiliary adjective"], "prt": ["助词", "particle"],
     "exp": ["惯用表达", "expression"], "int": ["感叹词", "interjection"],
-    "pref": ["接头词", "prefix"], "suf": ["接尾词", "suffix"], "unc": ["未分类", "unclassified"]
+    "pref": ["接头词", "prefix"], "suf": ["接尾词", "suffix"], "unc": ["未分类", "unclassified"],
+    "surname": ["姓", "surname"], "place": ["地名", "place name"],
+    "station": ["车站", "station"], "given": ["名字", "given name"]
   },
   PATH: {
     "polite": ["敬体", "polite"], "negative": ["否定", "negative"], "past": ["过去", "past"],
@@ -36,6 +38,6 @@ window.LABELS = {
     "passive": ["被动", "passive"], "causative": ["使役", "causative"], "potential": ["可能", "potential"],
     "potential or passive": ["可能或被动", "potential or passive"],
     "imperative": ["命令形", "imperative"], "adverbial": ["副词用法", "adverbial"], "plain": ["普通形", "plain"],
-    "stem": ["连用形", "verb stem"], "nai-stem": ["未然形", "negative stem"]
+    "attributive": ["连体形", "attributive"], "stem": ["连用形", "verb stem"], "nai-stem": ["未然形", "negative stem"]
   }
 };

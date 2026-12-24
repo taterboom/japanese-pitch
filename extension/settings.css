@@ -1,0 +1,18 @@
+/* The settings page: what is set, and what there is to know, in groups on the plain canvas. */
+@layer app {
+  .settings { font-size: 15px; max-width: 640px; margin: 0 auto; padding: 40px 16px 48px; }
+  .settings h1 { font-size: 28px; margin: 0 0 18px 4px; }
+  .group { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 16px 18px; margin-bottom: 16px; }
+  .group p { font-size: 14px; margin-top: 8px; overflow-wrap: anywhere; }
+  #notices p { font-size: 13px; color: var(--ink-2); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
+  .row .glass-lang { width: min(13rem, 55vw) !important; gap: 0 !important; margin-left: auto; }
+  .group > .row { border-top: 1px solid var(--hairline); margin-top: 14px; padding: 14px 0 0; }
+  .group .note { font-size: 12.5px; margin-top: 2px; }
+  /* The switch until the glass one is there, and where that cannot run. */
+  .switch { flex: none; width: 64px; height: 28px; border: 0; border-radius: 999px; padding: 2px; background: var(--fill-strong); }
+  .switch::before { content: ""; display: block; width: 38px; height: 24px; border-radius: 999px; background: #fff; transition: transform .2s; }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::before { transform: translateX(22px); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0 4px; font-size: 13px; color: var(--ink-2); }
+}

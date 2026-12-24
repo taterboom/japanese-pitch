@@ -1,0 +1,14 @@
+{
+  "name": {
+    "message": "44san Pitch Lab — aksen nada & kamus Jepang"
+  },
+  "description": {
+    "message": "Pilih teks Jepang di halaman mana pun: furigana, aksen nada Tokyo, arti kata, suara. Berjalan offline; teks Anda tidak dikirim."
+  },
+  "menu": {
+    "message": "Aksen nada dan arti “%s”"
+  },
+  "action": {
+    "message": "Tampilkan aksen nada dan arti teks Jepang yang dipilih"
+  }
+}

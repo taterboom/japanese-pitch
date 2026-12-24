@@ -1,0 +1,14 @@
+{
+  "name": {
+    "message": "44san Pitch Lab — Japanese pitch accent & lookup"
+  },
+  "description": {
+    "message": "Select Japanese on any page: furigana, Tokyo pitch accent, word meanings, read aloud. Works offline; nothing you read is sent."
+  },
+  "menu": {
+    "message": "Pitch and meaning of “%s”"
+  },
+  "action": {
+    "message": "Show pitch and meaning of the selected Japanese"
+  }
+}

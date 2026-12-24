@@ -5,9 +5,9 @@
  *
  * Bindings used (the official demo build, https://google.github.io/mecari/):
  *   new Module.MecariWebDemoEngine()
- *   engine.loadPronAlignerBytesPtr(ptr, len) / hasPronAligner()
- *   new Module.StreamingXzDecompressor(); dec.feedChunkPtr(ptr, len)
- *   engine.loadModelFromDecompressor(modelId, dec) / hasModel(modelId)
+ *   new Module.AlignedByteBuffer(); buf.reserve(size); buf.appendChunkPtr(ptr, len)
+ *   engine.loadPronAlignerFromBuffer(buf)
+ *   engine.loadModelFromBuffer(modelId, buf) / hasModel(modelId)
  *   engine.analyze(modelId, text) -> {ok, value:{tokens}} | {ok:false, status:{message}}
  *   engine.alignPronunciation(surface, pron, options) -> spans {text, pronunciation, isTrivial}
  *   Module.MecariWebDemoEngine.splitIntoMorasForRuby / isSpecialPronunciation
@@ -16,13 +16,13 @@
  * is deleted here, so callers only ever see plain objects.
  *
  * createMecari(Module) -> {
- *   hasAligner(), loadAligner(bytes),
- *   hasModel(mode), modelStream(mode) -> {write(chunk), end(), abort()},
+ *   loadAligner(bytes), hasModel(mode), loadModel(mode, bytes),
  *   analyze(text, mode) -> [{surface, leadingWhitespace, isSemiotic,
- *                            parts:[{pron, phraseStart, accentType}],
- *                            spans:[{text, pron, trivial}] | null}],
- *   splitMoras(pron), isSpecial(pron)
+ *                            parts:[{pron, phraseStart, accentType, moras}],
+ *                            spans:[{text, pron, trivial}] | null}]
  * }
+ * moras is null for what is not pronounced (punctuation, spaces). The result is plain data, so
+ * it can be sent from a worker or another process as it is.
  * mode is "readings" (furigana) or "prons" (actual pronunciation).
  */
 function createMecari(mod) {
@@ -44,14 +44,23 @@ function createMecari(mod) {
   function check(status) {
     use(status, function (s) { if (!s.ok) throw new Error(s.message); });
   }
-  function feed(bytes, consume) {
-    var ptr = mod.AllocBuffer(bytes.byteLength);
-    if (!ptr) throw new Error("Mecari: out of memory (" + bytes.byteLength + " bytes)");
+  // Bytes go into the engine's own memory through a small window, so that they are there once.
+  function load(bytes, consume) {
+    var STEP = 1 << 20;
+    var buffer = new mod.AlignedByteBuffer();
+    var ptr = mod.AllocBuffer(STEP);
     try {
-      mod.HEAPU8.set(bytes, ptr);
-      check(consume(ptr, bytes.byteLength));
+      var room = ptr && buffer.reserve(bytes.byteLength);
+      for (var at = 0; room && at < bytes.byteLength; at += STEP) {
+        var piece = bytes.subarray(at, at + STEP);
+        mod.HEAPU8.set(piece, ptr);
+        room = buffer.appendChunkPtr(ptr, piece.byteLength);
+      }
+      if (!room) throw new Error("Mecari: out of memory (" + bytes.byteLength + " bytes)");
+      check(consume(buffer));
     } finally {
-      mod.FreeBuffer(ptr);
+      if (ptr) mod.FreeBuffer(ptr);
+      buffer.delete();
     }
   }
   function modelId(mode) {
@@ -80,26 +89,13 @@ function createMecari(mod) {
   }
 
   return {
-    hasAligner: function () { return !!engine.hasPronAligner(); },
     loadAligner: function (bytes) {
-      feed(bytes, function (p, n) { return engine.loadPronAlignerBytesPtr(p, n); });
+      load(bytes, function (buffer) { return engine.loadPronAlignerFromBuffer(buffer); });
     },
     hasModel: function (mode) { return !!engine.hasModel(modelId(mode)); },
-    // Models are .xz streams of ~25 MB: feed them chunk by chunk as they arrive
-    // instead of holding the whole download in JS memory.
-    modelStream: function (mode) {
+    loadModel: function (mode, bytes) {
       var id = modelId(mode);
-      var decoder = new mod.StreamingXzDecompressor();
-      return {
-        write: function (chunk) {
-          feed(chunk, function (p, n) { return decoder.feedChunkPtr(p, n); });
-        },
-        end: function () {
-          try { check(engine.loadModelFromDecompressor(id, decoder)); }
-          finally { decoder.delete(); }
-        },
-        abort: function () { decoder.delete(); }
-      };
+      load(bytes, function (buffer) { return engine.loadModelFromBuffer(id, buffer); });
     },
     analyze: function (text, mode) {
       return use(engine.analyze(modelId(mode || "readings"), text), function (r) {
@@ -107,7 +103,9 @@ function createMecari(mod) {
         return use(r.value, function (value) {
           return collect(value.tokens, function (token) {
             var parts = collect(token.pronParts, function (p) {
-              return { pron: p.pronunciation, phraseStart: !!p.phraseStart, accentType: p.accentType };
+              var pron = p.pronunciation;
+              return { pron: pron, phraseStart: !!p.phraseStart, accentType: p.accentType,
+                moras: isSpecial(pron) ? null : splitMoras(pron) };
             });
             var pron = parts.map(function (p) { return p.pron; }).join("");
             return {
@@ -120,9 +118,7 @@ function createMecari(mod) {
           });
         });
       });
-    },
-    splitMoras: splitMoras,
-    isSpecial: isSpecial
+    }
   };
 }
 

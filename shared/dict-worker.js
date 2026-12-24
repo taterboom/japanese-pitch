@@ -1,20 +1,21 @@
 /*
- * Dictionary worker. scripts/build.mjs writes dist/dict-worker.js as
+ * Dictionary worker, for the site and the extension. Built as shared/rpc.js +
  * shared/vendor/deinflect.js + shared/lookup.js + this file.
- * Only the dictionary lives here: readings and pitch stay on the page and keep
- * working if this worker, the download or DecompressionStream is unavailable.
+ * Only the dictionary lives here: readings and pitch keep working if this worker, the
+ * download or DecompressionStream is unavailable.
  *
- * in   {load: url}            download (cache first), unpack and index the pack
- *      {seq, lines:[tokens]}  group one sentence per line into words
- * out  {progress:{got, total, cached}} | {opening:true} | {ready:true}
- *      {seq, groups:[[group]]} | {error, seq}
+ * calls   load(url, cacheName | null)   download (cache first), unpack and index the pack, once
+ *         segment(lines)                lines: one token list per sentence -> its words
+ * events  {event:"progress", got, total, cached} | {event:"opening"}
  */
 var dict = null;
-var LEXICON_CACHE = "44san-lexicon-v1";
+var opening = null;
 
-async function download(url) {
+async function download(url, cacheName) {
   var cache = null, res = null;
-  try { cache = await caches.open(LEXICON_CACHE); res = await cache.match(url); } catch (e) { /* no Cache API: plain fetch */ }
+  try {
+    if (cacheName) { cache = await caches.open(cacheName); res = await cache.match(url); }
+  } catch (e) { /* no Cache API: plain fetch */ }
   var cached = !!res;
   // The page URL may carry the sentence (?q=): never send it along as a referrer.
   if (!res) res = await fetch(url, { referrerPolicy: "no-referrer" });
@@ -27,7 +28,7 @@ async function download(url) {
     if (step.done) break;
     chunks.push(step.value);
     got += step.value.byteLength;
-    postMessage({ progress: { got: got, total: total, cached: cached } });
+    postMessage({ event: "progress", got: got, total: total, cached: cached });
   }
   if (copy) {
     try {
@@ -49,18 +50,18 @@ async function unpack(blob) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-onmessage = async function (event) {
-  var data = event.data;
-  try {
-    if (data.load) {
-      var blob = await download(data.load);
-      postMessage({ opening: true });
-      dict = openLexicon(await unpack(blob));
-      postMessage({ ready: true });
-      return;
+rpcServe(self, {
+  load: function (url, cacheName) {
+    if (!opening) {
+      opening = (async function () {
+        var blob = await download(url, cacheName);
+        postMessage({ event: "opening" });
+        dict = openLexicon(await unpack(blob));
+      })().catch(function (e) { opening = null; throw e; });
     }
-    postMessage({ seq: data.seq, groups: data.lines.map(function (tokens) { return dict.segment(tokens); }) });
-  } catch (error) {
-    postMessage({ error: String(error && error.message || error), seq: data.seq });
+    return opening;
+  },
+  segment: function (lines) {
+    return lines.map(function (tokens) { return dict.segment(tokens); });
   }
-};
+});

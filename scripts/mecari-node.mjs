@@ -18,11 +18,7 @@ export async function loadMecari(modes = ["readings"]) {
   const mecari = createMecari(mod);
   mecari.loadAligner((await mecariFile(ALIGNER)).bytes);
   for (const mode of modes) {
-    const stream = mecari.modelStream(mode);
-    try {
-      stream.write((await mecariFile(MODELS[mode])).bytes);
-    } catch (e) { stream.abort(); throw e; }
-    stream.end();
+    mecari.loadModel(mode, (await mecariFile(MODELS[mode])).bytes);
   }
   return mecari;
 }

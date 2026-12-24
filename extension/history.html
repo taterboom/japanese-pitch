@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-i18n-title="history">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>音調ラボ</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="history.css">
+</head>
+<body>
+<main class="history empty" id="page">
+  <header>
+    <h1 data-i18n="history"></h1>
+    <div class="tools">
+      <button type="button" class="act" id="copy" data-glass="clear"><span data-i18n="copyAll"></span></button>
+      <button type="button" class="act" id="save" data-glass="clear"><span data-i18n="saveTxt"></span></button>
+      <button type="button" class="act" id="clear" data-glass="clear"><span data-i18n="clearAll"></span></button>
+    </div>
+  </header>
+  <p class="none" data-i18n="historyEmpty"></p>
+  <ul id="list"></ul>
+  <iframe id="panel" allow="autoplay" data-i18n-label="history"></iframe>
+</main>
+<script src="i18n.js"></script>
+<script src="lang.js"></script>
+<script src="history.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* The history page: the sentences on the left, the panel with the chosen one on the right. */
+@layer app {
+  .history { max-width: 960px; margin: 0 auto; padding: 40px 16px 48px; font-size: 15px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px 24px; align-items: start; }
+  .history header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .history h1 { font-size: 28px; margin-left: 14px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Clear glass shows what is behind it. Behind these is only black: they need a colour of their own. */
+  @media (prefers-color-scheme: dark) { .tools { --glass-tint: #48484a; } }
+  .none { display: none; grid-column: 1 / -1; padding: 0 14px; color: var(--ink-2); }
+  .empty .none { display: block; }
+  .empty :is(.tools, #list, #panel) { display: none; }
+
+  /* Plain rows on the page, no box around them: the panel beside them is the card. Only the row
+     in hand has a shape, and the lines that would touch it step aside. */
+  #list { list-style: none; margin: 0; padding: 0; }
+  #list li { position: relative; display: flex; align-items: center; border-radius: 12px; }
+  #list li + li { margin-top: 3px; }
+  #list li + li::before { content: ""; position: absolute; top: -2px; left: 14px; right: 14px; height: 1px; background: var(--hairline); }
+  #list li:is(:hover, :has([aria-current="true"]))::before,
+  #list li:is(:hover, :has([aria-current="true"])) + li::before { opacity: 0; }
+  #list li:hover { background: var(--fill); }
+  #list li:has([aria-current="true"]) { background: var(--accent-soft); }
+  #list button { border: 0; background: none; border-radius: 12px; }
+  #list .text { flex: 1; min-width: 0; padding: 12px 4px 12px 14px; text-align: start; font-family: var(--font-ja); line-height: 1.5; }
+  #list .text span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  #list .remove { flex: none; width: 40px; height: 40px; margin-right: 6px; color: var(--ink-2); font-size: 18px; opacity: 0; }
+  #list li:hover .remove, #list .remove:focus-visible { opacity: 1; }
+  @media (hover: none) { #list .remove { opacity: 1; } }
+  #list button:focus-visible { outline-offset: -3px; }
+
+  .history iframe { position: sticky; top: 16px; display: block; width: 100%; height: 300px; max-height: calc(100vh - 32px);
+    border: 1px solid var(--hairline); border-radius: var(--r-card); background: var(--surface); }
+  .history iframe.shown { transition: height 240ms cubic-bezier(.2,.8,.2,1); }
+  @media (max-width: 799.98px) {
+    .history { grid-template-columns: minmax(0, 1fr); }
+    .history iframe { order: -1; max-height: 60vh; }
+    .history header { order: -2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .history iframe.shown { transition: none; } }
+}
