@@ -30,7 +30,7 @@ window.I18N = (function () {
     localRun: {ja:"ローカル実行",zh:"本地运行",en:"runs locally",id:"berjalan lokal",ko:"로컬 실행",th:"ทำงานในเครื่อง",vi:"chạy cục bộ"},
     loadingEngine: {ja:"Mecari エンジンを読み込み中（約4MB）…",zh:"正在加载 Mecari 引擎（约 4MB）…",en:"Loading the Mecari engine (~4 MB)…",id:"Memuat mesin Mecari (~4 MB)…",ko:"Mecari 엔진 로딩 중(약 4MB)…",th:"กำลังโหลดเอนจิน Mecari (~4 MB)…",vi:"Đang tải bộ máy Mecari (~4 MB)…"},
     loadFailed: {ja:"読み込み失敗",zh:"加载失败",en:"Loading failed",id:"Gagal memuat",ko:"로딩 실패",th:"โหลดไม่สำเร็จ",vi:"Tải thất bại"},
-    networkHint: {ja:"google.github.io に接続できるか確認して、ページを再読み込みしてください。",zh:"请确认网络可达 google.github.io 后刷新页面。",en:"Please check that google.github.io is reachable, then reload the page.",id:"Periksa apakah google.github.io dapat dijangkau, lalu muat ulang halaman.",ko:"google.github.io에 접속할 수 있는지 확인한 뒤 페이지를 새로고침하세요.",th:"โปรดตรวจสอบว่าเข้าถึง google.github.io ได้ แล้วโหลดหน้าใหม่",vi:"Vui lòng kiểm tra kết nối tới google.github.io rồi tải lại trang."},
+    networkHint: {ja:"通信環境を確認して、ページを再読み込みしてください。",zh:"请检查网络后刷新页面。",en:"Check your connection, then reload the page.",id:"Periksa koneksi Anda, lalu muat ulang halaman.",ko:"네트워크 연결을 확인한 뒤 페이지를 새로고침하세요.",th:"โปรดตรวจสอบการเชื่อมต่อ แล้วโหลดหน้าใหม่",vi:"Vui lòng kiểm tra kết nối mạng rồi tải lại trang."},
     modelReadings: {ja:"ふりがなモデル",zh:"振假名模型",en:"Furigana model",id:"Model furigana",ko:"후리가나 모델",th:"โมเดลฟุริงานะ",vi:"Mô hình furigana"},
     modelProns: {ja:"発音モデル",zh:"实际发音模型",en:"Pronunciation model",id:"Model pelafalan",ko:"발음 모델",th:"โมเดลการออกเสียง",vi:"Mô hình phát âm"},
     modelAligner: {ja:"整列モデル",zh:"对齐模型",en:"Aligner model",id:"Model penyelarasan",ko:"정렬 모델",th:"โมเดลจัดแนว",vi:"Mô hình căn chỉnh"},

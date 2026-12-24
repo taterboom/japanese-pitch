@@ -1,8 +1,8 @@
 "use strict";
 /*
  * 44san 音調ラボ — web page.
- * Engine + models are loaded at runtime from https://google.github.io/mecari/
- * (Apache License 2.0; CORS is open there). Analysis runs fully client-side.
+ * Engine + models: Mecari (Apache License 2.0), a pinned copy served with the page.
+ * Analysis runs fully client-side.
  *
  * Depends on: i18n.js (window.I18N), labels.js (window.LABELS),
  * mecari_wasm_wrapper.js (loadMecariWasm), shared/engine.js (createMecari),
@@ -13,13 +13,12 @@
  * may only highlight what the model already drew. If it fails, nothing else does.
  */
 
-var MECARI_BASE = "https://google.github.io/mecari/";
-var MODELS = {
-  readings: { file: "mecari_readings_pitch.bin.xz", labelKey: "modelReadings" },
-  prons: { file: "mecari_prons_pitch.bin.xz", labelKey: "modelProns" },
-};
-var ALIGNER_FILE = "mecari_pron_aligner.bin";
+// Set by scripts/build.mjs: {base, aligner, models: {mode: {file, parts, bytes}}}.
+var ENGINE = window.PITCHLAB_ENGINE;
+var MODEL_LABEL = { readings: "modelReadings", prons: "modelProns" };
 var CACHE_NAME = "44san-mecari-v1"; // keep: changing it re-downloads ~31MB for every returning visitor
+// Until 2026-12-24 the page loaded the models from here, and visitors' caches hold them under this address.
+var FORMER_MODELS = "https://google.github.io/mecari/models/";
 // Set by scripts/build.mjs: {worker, lexicon, lexiconBytes}. Absent when the
 // dictionary pack was not built, and then the page is readings and pitch only.
 var ASSETS = window.PITCHLAB_ASSETS || null;
@@ -62,74 +61,59 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
   }
   function mb(n) { return (n / (1024 * 1024)).toFixed(1) + " MB"; }
   function readyStatus() {
-    setStatus(t("ready") + " · " + t(MODELS[mode].labelKey) + " (" + t("localRun") + ")");
+    setStatus(t("ready") + " · " + t(MODEL_LABEL[mode]) + " (" + t("localRun") + ")");
   }
 
-  // Cache-first fetch with progress. Falls back to plain fetch when the
-  // Cache API is unavailable (e.g. file://) or quota is exceeded.
-  function fetchBytes(url, label, onChunk) {
-    function stream(response, fromCache) {
-      var total = Number(response.headers.get("Content-Length")) || 0;
-      if (!response.body || !response.body.getReader) {
-        return response.arrayBuffer().then(function (buf) {
-          onChunk(new Uint8Array(buf));
-        });
-      }
+  // Cache first, with progress. A file may be served in parts, handed on in order. Without the
+  // Cache API (private mode, file://) or with a full quota it is simply downloaded each time.
+  async function fetchBytes(file, label, onChunk) {
+    var got = 0;
+    async function read(response, fromCache) {
       var reader = response.body.getReader();
-      var got = 0;
-      function pump() {
-        return reader.read().then(function (r) {
-          if (r.done) return;
-          if (r.value && r.value.byteLength) {
-            got += r.value.byteLength;
-            onChunk(r.value);
-            if (total > 0) {
-              setStatus(t(fromCache ? "fromCache" : "downloading") + " " + label + "… " +
-                mb(got) + " / " + mb(total));
-              setProgress(got / total);
-            } else {
-              setStatus(t(fromCache ? "fromCache" : "downloading") + " " + label + "… " + mb(got));
-            }
-          }
-          return pump();
-        });
+      for (;;) {
+        var step = await reader.read();
+        if (step.done) return;
+        got += step.value.byteLength;
+        onChunk(step.value);
+        setStatus(t(fromCache ? "fromCache" : "downloading") + " " + label + "… " +
+          mb(got) + (file.bytes ? " / " + mb(file.bytes) : ""));
+        if (file.bytes) setProgress(got / file.bytes);
       }
-      return pump();
     }
-    function failed(res) {
-      var de = new Error(label + " " + t("downloadFailed") + " (HTTP " + res.status + ")");
-      de.isDownloadError = true;
-      return de;
+    var cache = null;
+    try { cache = await caches.open(CACHE_NAME); } catch (e) { /* no Cache API */ }
+    function cached(url) { return cache ? cache.match(url).catch(function () {}) : undefined; }
+
+    // The same model, kept from when it came from the demo site: no need to download it again.
+    var former = file.former && await cached(file.former);
+    if (former && Number(former.headers.get("Content-Length")) === file.bytes) return read(former, true);
+
+    for (var url of file.urls) {
+      var hit = await cached(url);
+      if (hit) { await read(hit, true); continue; }
+      var res = await fetch(url);
+      if (!res.ok) throw new Error(label + " " + t("downloadFailed") + " (HTTP " + res.status + ")");
+      var copy = cache && res.clone();
+      await read(res, false);
+      if (copy) await cache.put(url, copy).catch(function () { /* quota */ });
     }
-    function plain() {
-      return fetch(url).then(function (res) {
-        if (!res.ok) throw failed(res);
-        return stream(res, false);
-      });
-    }
-    if (!("caches" in window)) return plain();
-    return caches.open(CACHE_NAME).then(function (cache) {
-      return cache.match(url).then(function (hit) {
-        if (hit) return stream(hit, true);
-        return fetch(url).then(function (res) {
-          if (!res.ok) throw failed(res);
-          var clone = res.clone();
-          return stream(res, false).then(function () {
-            return cache.put(url, clone).catch(function () { /* quota: ignore */ });
-          });
-        });
-      });
-    }).catch(function (e) {
-      if (e && e.isDownloadError) throw e;
-      return plain();
-    });
+    if (former) cache.delete(file.former).catch(function () {}); // an older model than this engine's
+  }
+  // Engine and models are upgraded together, under a new folder name: drop the earlier folders.
+  async function dropOldModels() {
+    try {
+      var cache = await caches.open(CACHE_NAME);
+      for (var key of await cache.keys()) {
+        if (/\/mecari-[0-9a-f]+\//.test(key.url) && key.url.indexOf(ENGINE.base) < 0) await cache.delete(key);
+      }
+    } catch (e) { /* no Cache API */ }
   }
 
   function ensureAligner() {
     if (mecari.hasAligner()) return Promise.resolve();
     var chunks = [];
     var total = 0;
-    return fetchBytes(MECARI_BASE + "models/" + ALIGNER_FILE, t("modelAligner"), function (c) {
+    return fetchBytes({ urls: [ENGINE.base + ENGINE.aligner] }, t("modelAligner"), function (c) {
       chunks.push(c); total += c.byteLength;
     }).then(function () {
       var bytes = new Uint8Array(total);
@@ -141,20 +125,24 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
   }
 
   function ensureModel(m) {
-    var spec = MODELS[m];
+    var spec = ENGINE.models[m], label = t(MODEL_LABEL[m]);
     if (mecari.hasModel(m)) return Promise.resolve();
     if (loading[m]) return loading[m];
     var model = mecari.modelStream(m);
     var open = true;
-    loading[m] = fetchBytes(MECARI_BASE + "models/" + spec.file, t(spec.labelKey), function (chunk) {
+    loading[m] = fetchBytes({
+      urls: spec.parts.map(function (part) { return ENGINE.base + part; }),
+      bytes: spec.bytes,
+      former: FORMER_MODELS + spec.file
+    }, label, function (chunk) {
       try { model.write(chunk); }
-      catch (e) { throw new Error(t(spec.labelKey) + " " + t("decompressFailed") + "：" + e.message); }
+      catch (e) { throw new Error(label + " " + t("decompressFailed") + "：" + e.message); }
     }).then(function () {
-      setStatus(t("initializing") + " " + t(spec.labelKey) + "…");
+      setStatus(t("initializing") + " " + label + "…");
       setProgress(1);
       open = false;
       try { model.end(); }
-      catch (e) { throw new Error(t(spec.labelKey) + " " + t("initFailed") + "：" + e.message); }
+      catch (e) { throw new Error(label + " " + t("initFailed") + "：" + e.message); }
     }).then(function () {
       delete loading[m];
     }, function (e) {
@@ -822,6 +810,7 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
     var wanted = false;
     try { wanted = localStorage.getItem(DICT_PREF) === "1"; } catch (e) { /* private mode */ }
     if (wanted) startDict();
+    dropOldModels();
   }).catch(function (e) {
     setProgress(null);
     setStatus(t("loadFailed"));

@@ -13,7 +13,7 @@
 npm run data    # 下载 JMdict + Tomoshi，生成 data/lexicon.gz（约 17 MB，不进仓库）
 npm test        # 音调短语 + 查词分词的单元测试与回归集（没有 data/lexicon.gz 时跳过查词部分）
 npm install     # 只有玻璃层需要：React、UI SDK、Vite、Tailwind
-npm run build   # 生成 dist/：index.html（内联）+ assets/（玻璃层）+ dict-worker.js + lexicon-<hash>.gz
+npm run build   # 生成 dist/：index.html（内联）+ assets/（玻璃层）+ mecari-<版本>/（引擎和模型）+ dict-worker.js + lexicon-<hash>.gz
 npm run dev     # build + 本地预览 http://localhost:8765/
 npm run record  # 用真实模型重录回归集的词元（改了 test/fixtures/lookup-cases.json 之后跑）
 npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`，见 wrangler.jsonc）
@@ -38,8 +38,10 @@ npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`�
 - `scripts/`
   - `build.mjs` 构建 `dist/`（在 `vite build` 之后跑；`vite.config.mjs` 只负责打包玻璃层）
   - `dictionary.mjs` 生成词库包；`--report` 打印中文释义对齐统计和抽样
-  - `mecari-node.mjs` 在 Node 里跑同一个引擎（模型缓存到 `data/mecari/`）
+  - `mecari-files.mjs` 固定的 Mecari 引擎和模型版本（SHA-256 校验；模型首次从官方 Release 下载到 `data/mecari/`）
+  - `mecari-node.mjs` 在 Node 里跑同一个引擎
   - `record-tokens.mjs` 把回归句子的真实模型输出录进 `test/fixtures/tokens.json`
+- `vendor/mecari/` 固定版本的 Mecari 引擎（wasm，原样复制，Apache 2.0）。官方 demo 只保留最新一版，所以存在这里
 - `test/` `node --test`；`fixtures/lookup-cases.json` 是句子和期望词条，`fixtures/tokens.json` 是录下来的模型输出
 - `data/`（不进仓库）词典原始数据、`lexicon.gz`、Mecari 模型缓存
 - `archive/v1-live-20261221.html` 线上 v1 原样存档
