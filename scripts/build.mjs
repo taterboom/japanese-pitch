@@ -8,7 +8,7 @@
 //                        without them.
 // dist/engine-worker.js, dist/mecari-<version>/    the pinned Mecari engine and models
 // dist/dict-worker.js, dist/lexicon-<hash>.gz      the dictionary, made by `npm run data`
-// dist/*.png, *.svg      web/public/, the icons
+// dist/*.png, *.svg, *.xml                       web/public/: icons, link preview, sitemap
 //
 // The dictionary is optional: without data/lexicon.gz the page is built with
 // readings and pitch only.
@@ -16,6 +16,9 @@ import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileS
 import { resolve } from "node:path";
 import { RELEASE_TAG, VERSION } from "./mecari-files.mjs";
 import { kb, read, root, writeDictionary, writeEngine } from "./parts.mjs";
+
+// The extension's page in the Chrome Web Store. Empty: not listed yet, and the page says nothing of it.
+const STORE_URL = process.env.STORE_URL ?? "";
 
 const dist = resolve(root, "dist");
 const icons = resolve(root, "web/public");
@@ -34,6 +37,9 @@ const statics = readdirSync(icons);
 for (const name of statics) copyFileSync(resolve(icons, name), resolve(dist, name));
 
 let html = readFileSync(resolve(root, "web/index.html"), "utf8");
+html = STORE_URL
+  ? html.replace("__STORE_URL__", STORE_URL).replaceAll("__CAT__", () => readFileSync(resolve(icons, "favicon.svg"), "utf8").trim())
+  : html.replace(/ *<!-- extension\b[\s\S]*?<!-- \/extension -->\n/g, "");
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => `<style>\n${read("web/" + href)}\n</style>`);
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) =>
   (src === "app.js" ? `<script>window.PITCHLAB = ${JSON.stringify(config)};</script>\n` : "") +

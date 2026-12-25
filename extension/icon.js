@@ -287,7 +287,13 @@
   // The panel was opened, by whichever way.
   chrome.runtime.onMessage.addListener((message) => { if (message.opened) done(); });
   // The switch on the settings page: nothing kept means on.
-  function want(value) { wanted = value !== false; hide(); if (wanted) later(); }
+  function want(value) {
+    wanted = value !== false;
+    // Our own site has a demo of this icon, and leaves the place to the real one.
+    if (location.host === "japanese-pitch.44san.com") document.documentElement.toggleAttribute("data-pitchlab-icon", wanted);
+    hide();
+    if (wanted) later();
+  }
   chrome.storage.local.get("icon").then((kept) => want(kept.icon));
   chrome.storage.onChanged.addListener((changes) => { if (changes.icon) want(changes.icon.newValue); });
 })();

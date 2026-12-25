@@ -182,8 +182,9 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
   /* ---------- reading + pitch: drawn from the active model only ---------- */
   // Each token keeps its character range in the line and the nodes drawn for it
   // (its ruby units and its morae), so a dictionary word can light them up.
-  function paintLine(line) {
-    var tokens = line[mode];
+  // `still`: from the furigana model, and nothing in it can be clicked.
+  function paintLine(line, still) {
+    var tokens = line[still ? "readings" : mode];
     var section = el("div", "line");
     var rubyLine = ja("div", "ruby-line");
     var pitchLine = ja("div", "pitch-line");
@@ -194,10 +195,10 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
       cursor += tok.surface.length;
       var pron = pronOf(tok);
       var special = silent(tok);
-      var node = el(special ? "span" : "button", "token");
+      var node = el(special || still ? "span" : "button", "token");
       var range = { start: start, end: cursor, nodes: [node], pron: pron };
       if (tok.leadingWhitespace) rubyLine.appendChild(el("span", "space", "　"));
-      if (!special) {
+      if (!special && !still) {
         node.type = "button";
         node.setAttribute("aria-label", tok.surface + " " + pron);
         node.addEventListener("click", function () { chooseAt(line, start, node); });
@@ -233,7 +234,7 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
         zone.appendChild(el("span", "dot " + (ph.pitch[i] === "H" ? "high" : "low")));
         cell.appendChild(zone);
         cell.appendChild(el("span", "kana", mora));
-        if (owner) {
+        if (owner && !still) {
           owner.nodes.push(cell);
           cell.addEventListener("click", function () { chooseAt(line, owner.start, owner.nodes[0]); });
         }
@@ -251,7 +252,7 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
   }
 
   function redraw() {
-    contours.disconnect();
+    els.output.querySelectorAll(".phrase").forEach(function (phrase) { contours.unobserve(phrase); });
     els.output.replaceChildren();
     if (!lines.length) {
       els.output.appendChild(el("p", "empty", t("emptyInput")));
@@ -842,6 +843,13 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
   }
   els.modeReadings.addEventListener("click", function () { setMode("readings"); });
   els.modeProns.addEventListener("click", function () { setMode("prons"); });
+
+  // Any other sentence, drawn the same way (web/demo.js).
+  CONFIG.draw = async function (text) {
+    var line = { text: text };
+    await analyze([line], "readings");
+    return paintLine(line, true);
+  };
 
   // Boot: engine, readings model, first drawing. Then the dictionary, if it is already here or
   // the visitor asked for it before.

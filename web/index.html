@@ -12,6 +12,12 @@
 <meta property="og:site_name" content="44san">
 <meta property="og:title" content="44san 音調ラボ — 日本語の読みと音調予測">
 <meta property="og:description" content="整句振假名 + 东京式高低音调标注，听 + 看图对照，一眼看清从哪个音开始降。">
+<meta property="og:url" content="https://japanese-pitch.44san.com/">
+<meta property="og:image" content="https://japanese-pitch.44san.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://japanese-pitch.44san.com/">
 <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -22,6 +28,9 @@
   <!-- 44san cat avatar on transparent: 44san/brand/src/make_cat.py cat(), ids prefixed cat- -->
   <svg class="avatar" viewBox="29 18 966 966" role="img" aria-label="44san"><title>44san</title><defs><clipPath id="cat-h"><ellipse cx="512" cy="602" rx="372" ry="334"/></clipPath><mask id="cat-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><circle cx="344.1" cy="368.8" r="23" fill="#000"/><circle cx="679.9" cy="368.8" r="23" fill="#000"/></mask></defs><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#ffb7d5" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#ffe066" /><ellipse cx="512" cy="602" rx="372" ry="334" fill="#fffdf7"/><g clip-path="url(#cat-h)" mask="url(#cat-m)"><path d="M338.0,66.0 L206.1,412.0 L454.2,412.0Z" fill="#141414" /><path d="M686.0,66.0 L817.9,412.0 L569.8,412.0Z" fill="#141414" /></g><ellipse cx="512" cy="602" rx="372" ry="334" fill="none" stroke="#141414" stroke-width="34"/><ellipse cx="304" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><ellipse cx="720" cy="655" rx="50" ry="28" fill="#ffb7d5" opacity=".85"/><path d="M338.0,66.0 L206.1,412.0M206.1,412.0 L454.2,412.0M338.0,66.0 L512.0,584.0M686.0,66.0 L817.9,412.0M817.9,412.0 L569.8,412.0M686.0,66.0 L512.0,584.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" /><path d="M428.0,634.0 A42,42 0 0 0 512.0,634.0 A42,42 0 0 0 596.0,634.0" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <h1 lang="ja">音調<span class="accent">ラボ</span></h1>
+  <!-- extension -->
+  <a class="to-extension" id="to-extension" href="#extension"><span class="picked" data-i18n="navExtension">网页上的日语，选中就能看</span><span class="cat-tile" aria-hidden="true">__CAT__</span></a>
+  <!-- /extension -->
   <select id="lang" class="lang" data-glass="select" aria-label="Language" data-i18n-label="language"></select>
 </header>
 
@@ -40,6 +49,9 @@
       <div class="status" id="status" role="status">正在加载 Mecari 引擎…</div>
       <div class="bar" id="bar"><div id="bar-fill"></div></div>
       <div class="error" id="error" role="alert"></div>
+      <!-- extension -->
+      <p class="note paste-tip" id="paste-tip" hidden><span data-i18n="pasteTip">从别的网页复制来的？装上插件，在原来的网页上选中就能看。</span> <button type="button" id="paste-tip-go" data-i18n="pasteTipGo">试试看</button></p>
+      <!-- /extension -->
     </section>
 
     <section class="reading" id="output-card">
@@ -82,6 +94,31 @@
   </aside>
 </main>
 
+<!-- extension: left out of the build until scripts/build.mjs has the store address -->
+<section class="extension" id="extension" aria-labelledby="extension-title">
+  <div class="extension-text">
+    <h2 id="extension-title" data-i18n="extTitle">网页上的日语，选中一句就能看音调</h2>
+    <p data-i18n="extText">装上浏览器插件，不用复制粘贴：在正在看的网页上选中一句，点旁边的小猫，整句的读音、音调和词义就在旁边打开。</p>
+    <div class="extension-get">
+      <a class="get" href="__STORE_URL__" target="_blank" rel="noopener" data-i18n="extButton">添加到 Chrome</a>
+      <p class="small" data-i18n="extNote">免费，适用于电脑上的 Chrome。约 80 MB，装好后不联网，选中的文字不会发送出去。</p>
+    </div>
+    <p class="extension-have" data-i18n="extHave">插件已经装好了。选中一句日语，小猫就会出来。</p>
+  </div>
+  <!-- A page someone might be reading. -->
+  <div class="demo" id="demo">
+    <p class="demo-hint" id="demo-hint" data-i18n="demoHint">在这里试试：选中一句日语，再点小猫。</p>
+    <div class="article" lang="ja">
+      <div class="drawing" aria-hidden="true">__CAT__</div>
+      <h3>雨の日</h3>
+      <p id="demo-text"><span>娘が絵を描いてくれました。</span><span>台所の窓から、雨の庭が見える。</span><span>小さな花が咲いている。</span><span>雨の日は、家で本を読む。</span><span>コーヒーを飲んだ。</span><span>母に電話をかけた。</span></p>
+    </div>
+    <button type="button" class="cat-tile demo-cat" id="demo-cat" data-i18n-label="demoOpen" aria-label="查看音调" hidden>__CAT__</button>
+    <div class="demo-panel" id="demo-panel" role="status" hidden></div>
+  </div>
+</section>
+<!-- /extension -->
+
 <footer>
   <p data-i18n="footer1">音调为模型预测，不是标准答案：整句音调完全匹配率约 74%，个别句子可能标错，请结合听力判断。</p>
   <p data-i18n="ttsNote">朗读使用浏览器自带语音，读法可能与标注不同。</p>
@@ -103,5 +140,8 @@
 <script src="../shared/rpc.js"></script>
 <script src="../shared/pitch.js"></script>
 <script src="app.js"></script>
+<!-- extension -->
+<script src="demo.js"></script>
+<!-- /extension -->
 </body>
 </html>
