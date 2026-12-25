@@ -14,9 +14,9 @@
 
   function selectionBox() {
     const selection = getSelection();
-    if (!selection.rangeCount || selection.isCollapsed) return null;
-    const box = selection.getRangeAt(0).getBoundingClientRect();
-    const seen = box.width && box.bottom > 0 && box.top < innerHeight;
+    const none = !selection.rangeCount || selection.isCollapsed;
+    const box = globalThis.pitchlabFieldBox?.() || (none ? null : selection.getRangeAt(0).getBoundingClientRect()); // icon.js
+    const seen = box && box.bottom > box.top && box.bottom > 0 && box.top < innerHeight;
     return seen ? { left: box.left, top: box.top, bottom: box.bottom } : null;
   }
 
