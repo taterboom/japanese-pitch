@@ -17,8 +17,9 @@ import { resolve } from "node:path";
 import { RELEASE_TAG, VERSION } from "./mecari-files.mjs";
 import { kb, read, root, writeDictionary, writeEngine } from "./parts.mjs";
 
-// The extension's page in the Chrome Web Store. Empty: not listed yet, and the page says nothing of it.
-const STORE_URL = process.env.STORE_URL ?? "";
+// The extension's page in the Chrome Web Store (listed 2026-12-27). By id alone, so the
+// address outlives a rename. STORE_URL="" builds the page without any mention of the extension.
+const STORE_URL = process.env.STORE_URL ?? "https://chromewebstore.google.com/detail/hiecldlimjakmplamenejakedjdgbahh";
 
 const dist = resolve(root, "dist");
 const icons = resolve(root, "web/public");
