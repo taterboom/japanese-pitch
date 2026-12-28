@@ -120,6 +120,24 @@
   document.addEventListener("pitchlab-lang", hint);
   document.addEventListener("DOMContentLoaded", hint);
 
+  /* ---------- on a phone: the store's link, for the computer ---------- */
+  var later = $("get-later"), copied = 0;
+  function laterLabel() { later.textContent = I18N.t(copied ? "extCopied" : navigator.share ? "extSend" : "extCopy"); }
+  document.addEventListener("pitchlab-lang", laterLabel);
+  document.addEventListener("DOMContentLoaded", laterLabel);
+  later.addEventListener("click", async function () {
+    var url = later.dataset.url;
+    if (navigator.share) {
+      try { return await navigator.share({ title: document.title, url: url }); }
+      catch (e) { if (e.name === "AbortError") return; } // closed without sending
+    }
+    try { await navigator.clipboard.writeText(url); }
+    catch (e) { prompt(I18N.t("extCopy"), url); return; } // browsers inside other apps
+    clearTimeout(copied);
+    copied = setTimeout(function () { copied = 0; laterLabel(); }, 2000);
+    laterLabel();
+  });
+
   /* ---------- the way here ---------- */
   var tour = 0;
   async function visit() {

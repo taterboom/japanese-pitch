@@ -18,7 +18,8 @@ import { RELEASE_TAG, VERSION } from "./mecari-files.mjs";
 import { kb, read, root, writeDictionary, writeEngine } from "./parts.mjs";
 
 // The extension's page in the Chrome Web Store (listed 2026-12-27). By id alone, so the
-// address outlives a rename. STORE_URL="" builds the page without any mention of the extension.
+// address outlives a rename; the links add utm_* to it, which the store's dashboard counts
+// page views by. STORE_URL="" builds the page without any mention of the extension.
 const STORE_URL = process.env.STORE_URL ?? "https://chromewebstore.google.com/detail/hiecldlimjakmplamenejakedjdgbahh";
 
 const dist = resolve(root, "dist");
@@ -39,7 +40,7 @@ for (const name of statics) copyFileSync(resolve(icons, name), resolve(dist, nam
 
 let html = readFileSync(resolve(root, "web/index.html"), "utf8");
 html = STORE_URL
-  ? html.replace("__STORE_URL__", STORE_URL).replaceAll("__CAT__", () => readFileSync(resolve(icons, "favicon.svg"), "utf8").trim())
+  ? html.replaceAll("__STORE_URL__", STORE_URL).replaceAll("__CAT__", () => readFileSync(resolve(icons, "favicon.svg"), "utf8").trim())
   : html.replace(/ *<!-- extension\b[\s\S]*?<!-- \/extension -->\n/g, "");
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => `<style>\n${read("web/" + href)}\n</style>`);
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) =>

@@ -319,6 +319,12 @@ h2 { font-size: 13px; font-weight: 600; color: var(--ink-2); }
   font-size: 17px; font-weight: 600; line-height: 1.3; padding: 13px 26px; border-radius: 999px;
 }
 .extension .get:hover { background: #333; }
+.extension .get-later { display: none; border: 0; font-family: inherit; }
+/* A phone cannot install it: there the link is sent on, or copied. */
+@media (hover: none) {
+  .extension .get { display: none; }
+  .extension .get-later { display: block; }
+}
 .extension-text .small { font-size: 13px; line-height: 1.5; }
 .extension-text .extension-have { display: none; font-weight: 600; }
 /* Set by the extension itself, on this site only (extension/icon.js): its own cat is here. */

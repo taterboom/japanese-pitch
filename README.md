@@ -64,7 +64,7 @@ npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`�
 
 ## 插件
 
-安装：[Chrome 应用商店](https://chromewebstore.google.com/detail/hiecldlimjakmplamenejakedjdgbahh)（Chrome / Edge，免费）
+安装：[Chrome 应用商店](https://chromewebstore.google.com/detail/hiecldlimjakmplamenejakedjdgbahh?utm_source=github&utm_medium=readme&utm_campaign=readme)（Chrome / Edge，免费）
 
 选中网页上的日语，点旁边出现的图标，或用右键菜单、快捷键（默认 `Alt+Shift+J`）或工具栏按钮打开浮层：读音、音调、分词释义、朗读。
 
