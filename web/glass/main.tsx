@@ -253,6 +253,22 @@ let skins: Skin[] = [];
 let count = 0;
 const listeners = new Set<() => void>();
 
+/**
+ * In the extension on Windows the kit gets no WebGL2 and stands on its own CSS look, which it has for browsers
+ * without it. There the browser draws with Direct3D, and that takes seconds to compile the kit's
+ * shader: the page stood still for 13 s the first time and about 1 s after each start of the
+ * browser (Chrome 160, AMD laptop), just when the panel had come up. Compiling it in a worker
+ * first does not help enough: the driver still stops everything when the glass is first drawn.
+ * The site keeps its glass there: it is opened once and stays, a panel comes and goes.
+ */
+const flat = location.protocol === "chrome-extension:" && /^win/i.test((navigator as { userAgentData?: { platform: string } }).userAgentData?.platform || navigator.platform);
+if (flat) {
+  const getContext = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) => RenderingContext | null;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+    return kind === "webgl2" ? null : getContext.call(this, kind, ...rest);
+  } as typeof HTMLCanvasElement.prototype.getContext;
+}
+
 /** Puts a glass control beside every plain one that asks for it and has none yet; drops those whose plain one has left the page. */
 function sweep() {
   let changed = false;
@@ -261,6 +277,7 @@ function sweep() {
   skins = live;
   document.querySelectorAll<HTMLElement>("[data-glass]:not([data-glass-on])").forEach((plain) => {
     const kind = plain.dataset.glass;
+    if (flat && kind === "switch") return; // the kit's switch has no look without WebGL2: the page's own stays
     plain.dataset.glassOn = "";
     let slot: HTMLElement;
     let node: ReactNode;

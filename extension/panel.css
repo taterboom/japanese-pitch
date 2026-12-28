@@ -15,6 +15,8 @@
   /* As high as the round buttons beside them; the kit's smallest is a step larger. */
   .panel .seg, .panel .seg + .glass-slot > * { gap: 2px !important; padding: 4px; }
   .panel :is(.seg, .seg + .glass-slot) button { height: 24px !important; padding: 0 8px !important; font-size: 11.5px !important; }
+  /* The kit's CSS look blurs what is behind a button. Here that is one flat colour, and the blur costs frames. */
+  .panel .glass-slot * { backdrop-filter: none !important; }
   /* A button that is only its icon, before the glass is there: its name is for a screen reader. */
   .act[data-glass-icon] { padding: 8px; }
   .act[data-glass-icon] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

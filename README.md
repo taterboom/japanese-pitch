@@ -88,6 +88,7 @@ npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`�
 - 玻璃只用在控件（模式切换、朗读、语言、显示释义）和浮在内容上的两块面板（顶栏、词卡）上；读音、音调图、释义都在纯色实底上
 - 页面底色是纯色，不加渐变和光晕。玻璃折射的是它下面的内容
 - 没有 WebGL2 或减少动态效果时，组件库自己回退成普通样式
+- 插件在 Windows 上不给组件库 WebGL2，固定用它的 CSS 样式（`main.tsx` 的 `flat`）：Direct3D 编译它的着色器很慢，Chrome 160 实测首次打开会卡住约 13 秒，每次重启浏览器后再卡约 1 秒。网站不受此限，仍用 WebGL2
 
 ## 查词的边界
 
