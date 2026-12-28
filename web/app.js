@@ -740,16 +740,23 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
       pick(function (v) { return !ROBOTIC_VOICE.test(v.name); }) ||
       vs[0] || null;
   }
+  // iPhone: as "playback" a page's sound is meant to be heard in silent mode too. Only while
+  // reading aloud, so that other apps' sound is left alone.
+  function audible(on) {
+    try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) { /* as it was */ }
+  }
   function stopSpeaking() {
     utter = null;
     speaking = false;
     synth.cancel();
+    audible(false);
     speakButton();
   }
   function speak() {
     if (speaking) { stopSpeaking(); return; }
     var text = els.input.value.trim();
-    synth.cancel();
+    // Only when there is something to cancel: some Safari versions drop what is spoken right after.
+    if (synth.speaking || synth.pending) synth.cancel();
     if (!text) return;
     var v = japaneseVoice();
     if (!v) { setError(function () { return t("noVoice"); }); return; }
@@ -761,11 +768,12 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
     // only the current one may reset the buttons.
     u.onend = u.onerror = function () {
       if (utter !== u) return;
-      utter = null; speaking = false; speakButton();
+      utter = null; speaking = false; audible(false); speakButton();
     };
     utter = u;
     speaking = true;
     speakButton();
+    audible(true);
     synth.speak(u);
   }
   if (synth && window.SpeechSynthesisUtterance) {
