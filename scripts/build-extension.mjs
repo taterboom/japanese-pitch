@@ -8,18 +8,19 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { read, root, writeDictionary, writeEngine } from "./parts.mjs";
+import { writeVoice } from "./voice.mjs";
 
 const out = resolve(root, "dist-extension");
 const put = (name, text) => writeFileSync(resolve(out, name), text);
 
 cpSync(resolve(root, "extension"), out, { recursive: true, filter: (path) => !path.endsWith(".DS_Store") });
-for (const name of ["web/style.css", "web/i18n.js", "web/labels.js", "web/app.js", "shared/rpc.js", "shared/pitch.js"]) {
+for (const name of ["web/style.css", "web/i18n.js", "web/labels.js", "web/app.js", "shared/rpc.js", "shared/pitch.js", "shared/speech.js"]) {
   copyFileSync(resolve(root, name), resolve(out, name.split("/").pop()));
 }
 
 const dict = writeDictionary(out);
 if (!dict) throw new Error("the extension needs the dictionary");
-const config = { engine: await writeEngine(out, "mecari/"), dict, bundled: true, inline: true };
+const config = { engine: await writeEngine(out, "mecari/"), dict, voice: await writeVoice(out), bundled: true, inline: true };
 put("config.js", `window.PITCHLAB = ${JSON.stringify(config)};\n`);
 
 const entry = JSON.parse(readFileSync(resolve(out, ".vite/manifest.json"), "utf8"))["main.tsx"];
@@ -46,6 +47,7 @@ put("LICENSES.txt", [
   ["Mecari (engine and models) — not an official Google product", "vendor/mecari/LICENSE"],
   ["Libraries inside the Mecari engine", "vendor/mecari/THIRD_PARTY.txt"],
   ["@johnmorrisdotca/jisho (inflection rules)", "shared/vendor/jisho-LICENSE.txt"],
+  ["chibi-tts (voice) and chibi-runtime", "node_modules/chibi-runtime/LICENSE"],
   ["Liquid Glass UI", "web/glass/liquid-glass/LICENSE"],
   ["React", "node_modules/react/LICENSE"],
   ["UI SDK", "node_modules/@ui-sdk/react/LICENSE"],

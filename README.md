@@ -5,6 +5,7 @@
 - 读音与音调：[Mecari](https://github.com/google/mecari)（Apache 2.0，非 Google 官方产品）
 - 词典：[JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) 和人名地名 [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html)（EDRDG 许可）+ [Tomoshi](https://github.com/tomoshi-app/tomoshi-dict-data) 简体中文释义（CC BY-SA 4.0，AI 辅助生成）；合并后的词库包同样以 CC BY-SA 4.0 共享
 - 去活用规则：[@johnmorrisdotca/jisho](https://www.npmjs.com/package/@johnmorrisdotca/jisho)（MIT）
+- 插件的朗读：[chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) 和 [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（Apache 2.0），合成语音
 - 玻璃控件：[Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)（MIT，WebGL2 绘制），依赖 UI SDK（Apache 2.0）和 React（MIT）
 
 线上：https://japanese-pitch.44san.com/
@@ -12,7 +13,7 @@
 ```bash
 npm run data    # 下载 JMdict、JMnedict 和 Tomoshi，生成 data/lexicon.gz（约 21 MB，不进仓库）
 npm test        # 音调短语 + 查词分词的单元测试与回归集（没有 data/lexicon.gz 时跳过查词部分）
-npm install     # 只有玻璃层需要：React、UI SDK、Vite、Tailwind
+npm install     # 玻璃层（React、UI SDK、Vite、Tailwind）和插件的朗读（chibi-runtime）需要
 npm run build   # 生成 dist/：index.html（内联）+ assets/（玻璃层）+ mecari-<版本>/（引擎和模型）+ dict-worker.js + lexicon-<hash>.gz
 npm run dev     # build + 本地预览 http://localhost:8765/
 npm run build:extension                    # 生成 dist-extension/（未打包的插件）
@@ -36,11 +37,13 @@ npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`�
   - `dict-worker.js` 词典 Worker：取词库包、分词查词；出错不影响读音和音调
   - `rpc.js` 页面和 Worker 之间的调用（插件里走 `chrome.runtime` 端口，接口相同）
   - `pitch.js` Mecari 词元 → 音调短语
+  - `speech.js` 页面上的音调 + 「実際の発音」的读音 → 朗读用的带标记假名
+  - `voice-worker.js` 插件的朗读 Worker：chibi-tts，一次合成一句
   - `engine.js` 包一层 Mecari WASM：文本 → 词元（读音、音调、逐字振假名）
   - `lookup.js` 词库包 + 词元 → 分词、原形、释义。只负责把模型词元归组和排序，不改读音和音调
   - `vendor/deinflect.js` 去活用规则（jisho 2.12.0，MIT）
 - `scripts/`
-  - `build-extension.mjs` 构建 `dist-extension/`；`parts.mjs` 是两个构建共用的部分
+  - `build-extension.mjs` 构建 `dist-extension/`；`parts.mjs` 是两个构建共用的部分；`voice.mjs` 把 chibi-tts 放进插件（模型首次下载到 `data/chibi/`，SHA-256 校验）
   - `build.mjs` 构建 `dist/`（在 `vite build` 之后跑；`vite.config.mjs` 只负责打包玻璃层）
   - `dictionary.mjs` 生成词库包；`--report` 打印中文释义对齐统计和抽样
   - `mecari-files.mjs` 固定的 Mecari 引擎和模型版本（SHA-256 校验；模型首次从官方 Release 下载到 `data/mecari/`）
@@ -73,6 +76,7 @@ npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`�
 - `background.js` 取选中文字（去掉网页自带的振假名）→ `overlay.js` 在页面上放浮层 → `panel.html` 显示，界面就是网站的 `app.js`
 - 面板只放功能；界面语言、「模型预测 约 74%」等说明、出处与许可在 `settings.html`（扩展选项页）。语言存在 `chrome.storage`，改了之后所有面板立即跟着变（`lang.js`）
 - `offscreen.html` 里跑两个 Worker，全浏览器共用一份；所有浮层关闭 10 分钟后自动释放
+- 朗读用 chibi-tts（yamato 音色），在面板自己的 Worker 里合成。读音取自「実際の発音」模型，音调取自面板当前显示的那份，所以声音和图一致；合成不了时改用系统语音。它的音高下降常晚一拍，mio 音色更不准，所以不用。网站仍用系统语音
 - 选中的文字只在插件内部用消息传递，不放进网址：浏览器会把网址写进历史记录。密码框里的内容不读取
 - 历史记录（`history.html`）只存句子原文，存在 `chrome.storage`，最多 2000 条，只由 `background.js` 写；点一条就在旁边的面板里打开，可以复制、导出 txt、删除、关闭。不含日语的文字和无痕窗口不记
 - 面板先在看不见的地方排好内容，再一次出现（`panel.js` 的 `complete`、`overlay.js` 的 `show`）；切换读音时只有不同的部分有动画（`app.js` 的 `glide`）

@@ -12,6 +12,8 @@
  *   bundled  true: every file is already on the device. Nothing is downloaded, so nothing says
  *            so, and the dictionary loads without being asked
  *   inline   true: the word is shown under the sentence, not in a sheet over it
+ *   voice    optional {worker, model, name}: a voice of our own, which says the pitch that is shown
+ *            (shared/voice-worker.js, shared/speech.js); by default the device's voice reads
  *   connect  optional (url) -> something like a Worker; by default a Worker
  *   onText   optional (show) -> Promise: calls show(text) for the first text, then resolves, and
  *            again for later ones. By default the text is in the address, as #q=
@@ -716,11 +718,12 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
     if (q && q !== els.input.value.trim()) show(q);
   });
 
-  /* ---------- read aloud (browser speechSynthesis) ---------- */
+  /* ---------- read aloud: our own voice if there is one, else the browser's speechSynthesis ---------- */
   var synth = window.speechSynthesis;
   var RATE = 0.95;
   var speaking = false;
-  var utter = null;
+  var utter = null;   // what the device's voice is saying
+  var playing = null; // what our own voice is saying: its AudioContext
   function speakButton() {
     els.speak.classList.toggle("on", speaking);
     els.speak.setAttribute("aria-pressed", speaking ? "true" : "false");
@@ -747,18 +750,24 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
   }
   function stopSpeaking() {
     utter = null;
+    if (playing) playing.close();
+    playing = null;
     speaking = false;
-    synth.cancel();
+    if (synth) synth.cancel();
     audible(false);
     speakButton();
   }
   function speak() {
     if (speaking) { stopSpeaking(); return; }
     var text = els.input.value.trim();
-    // Only when there is something to cancel: some Safari versions drop what is spoken right after.
-    if (synth.speaking || synth.pending) synth.cancel();
     if (!text) return;
-    var v = japaneseVoice();
+    if (CONFIG.voice) speakOwn(text);
+    else speakDevice(text);
+  }
+  function speakDevice(text) {
+    // Only when there is something to cancel: some Safari versions drop what is spoken right after.
+    if (synth && (synth.speaking || synth.pending)) synth.cancel();
+    var v = synth && window.SpeechSynthesisUtterance && japaneseVoice();
     if (!v) { setError(function () { return t("noVoice"); }); return; }
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
@@ -776,10 +785,66 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
     audible(true);
     synth.speak(u);
   }
-  if (synth && window.SpeechSynthesisUtterance) {
+
+  // Our own voice says the sentences one after the other: the first is heard while the next is made.
+  // What it cannot say, and all that follows, the device's voice reads.
+  var voice = null;
+  function callVoice() {
+    if (!voice) {
+      var worker = new Worker(CONFIG.voice.worker, { type: "module" });
+      voice = rpcClient(worker);
+      // One that broke is replaced the next time.
+      worker.addEventListener("error", function () { worker.terminate(); voice = null; });
+    }
+    return voice.apply(null, arguments);
+  }
+  async function toSay(text) {
+    var some = text.split("\n").filter(function (s) { return s.trim(); }).map(function (s) { return { text: s }; });
+    // The lines on the page, if they are of this text: they are analysed already.
+    if (lines.length === some.length && lines.every(function (line, i) { return line.text.trim() === some[i].text.trim(); })) some = lines;
+    var shown = mode;
+    await analyze(some, shown);
+    await analyze(some, "prons");
+    if (ready) { setProgress(null); readyStatus(); }
+    return some.reduce(function (all, line) { return all.concat(window.speechParts(line[shown], line.prons)); }, []);
+  }
+  async function speakOwn(text) {
+    var context = playing = new AudioContext(); // made in the click, or the browser keeps it silent
+    var until = 0, ended = Promise.resolve(), rest = text;
+    speaking = true;
+    speakButton();
+    setError(null);
+    audible(true);
+    try {
+      var got = await Promise.all([toSay(text), callVoice("load", CONFIG.voice.model)]);
+      for (var parts = got[0]; parts.length; parts = parts.slice(1)) {
+        rest = parts.map(function (part) { return part.text; }).join("");
+        var clip = await callVoice("speak", parts[0].reading, parts[0].text, CONFIG.voice.name);
+        if (playing !== context) return; // stopped, or something else is read
+        var buffer = context.createBuffer(1, clip.audio.length, clip.sampleRate);
+        buffer.copyToChannel(clip.audio, 0);
+        var source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        until = Math.max(until, context.currentTime);
+        source.start(until);
+        until += buffer.duration;
+        ended = new Promise(function (resolve) { source.onended = resolve; });
+      }
+      rest = "";
+    } catch (e) {
+      console.error("voice:", e);
+      if (ready) setProgress(null);
+    }
+    await ended;
+    if (playing !== context) return;
+    stopSpeaking();
+    if (rest) speakDevice(rest);
+  }
+  if (CONFIG.voice || (synth && window.SpeechSynthesisUtterance)) {
     els.speak.addEventListener("click", speak);
-    synth.getVoices(); // kick off async voice loading (Chrome)
-    window.addEventListener("pagehide", function () { synth.cancel(); });
+    if (synth) synth.getVoices(); // kick off async voice loading (Chrome)
+    window.addEventListener("pagehide", function () { if (synth) synth.cancel(); });
   } else {
     els.speak.hidden = true;
   }
