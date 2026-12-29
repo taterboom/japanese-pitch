@@ -12,8 +12,9 @@
  *   bundled  true: every file is already on the device. Nothing is downloaded, so nothing says
  *            so, and the dictionary loads without being asked
  *   inline   true: the word is shown under the sentence, not in a sheet over it
- *   voice    optional {worker, model, name}: a voice of our own, which says the pitch that is shown
- *            (shared/voice-worker.js, shared/speech.js); by default the device's voice reads
+ *   voice    optional {worker, model, name, off}: a voice of our own, which says the pitch that is
+ *            shown (shared/voice-worker.js, shared/speech.js); without it, or while it is off, the
+ *            device's voice reads
  *   connect  optional (url) -> something like a Worker; by default a Worker
  *   onText   optional (show) -> Promise: calls show(text) for the first text, then resolves, and
  *            again for later ones. By default the text is in the address, as #q=
@@ -761,7 +762,7 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
     if (speaking) { stopSpeaking(); return; }
     var text = els.input.value.trim();
     if (!text) return;
-    if (CONFIG.voice) speakOwn(text);
+    if (CONFIG.voice && !CONFIG.voice.off) speakOwn(text);
     else speakDevice(text);
   }
   function speakDevice(text) {

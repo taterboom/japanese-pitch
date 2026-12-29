@@ -1,8 +1,8 @@
 "use strict";
 /*
  * What the panel adds to app.js: the text comes in messages, the workers are behind ports to the
- * offscreen document, the overlay follows the panel's height, and a selection that was cut short
- * says so. config.js, written by the build, has set window.PITCHLAB.
+ * offscreen document, the overlay follows the panel's height, the voice is the one chosen in the
+ * settings, and a selection that was cut short says so. config.js, written by the build, has set window.PITCHLAB.
  */
 (function () {
   var framed = window !== window.top;
@@ -11,6 +11,11 @@
   function tell(message) {
     return tab.then(function (t) { return chrome.tabs.sendMessage(t.id, message, { frameId: 0 }); }).catch(function () {});
   }
+
+  // Which voice reads aloud: the extension's own, unless the settings page says the device's.
+  function useVoice(on) { window.PITCHLAB.voice.off = on === false; }
+  chrome.storage.local.get("voice").then(function (kept) { useVoice(kept.voice); });
+  chrome.storage.onChanged.addListener(function (changes) { if (changes.voice) useVoice(changes.voice.newValue); });
 
   // The first text is asked for; later ones (another selection, the panel still open) are sent.
   window.PITCHLAB.onText = function (show) {

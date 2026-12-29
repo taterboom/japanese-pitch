@@ -76,7 +76,7 @@ npm run deploy  # build + 发布 dist/ 到 Cloudflare（Worker `japanese-pitch`�
 - `background.js` 取选中文字（去掉网页自带的振假名）→ `overlay.js` 在页面上放浮层 → `panel.html` 显示，界面就是网站的 `app.js`
 - 面板只放功能；界面语言、「模型预测 约 74%」等说明、出处与许可在 `settings.html`（扩展选项页）。语言存在 `chrome.storage`，改了之后所有面板立即跟着变（`lang.js`）
 - `offscreen.html` 里跑两个 Worker，全浏览器共用一份；所有浮层关闭 10 分钟后自动释放
-- 朗读用 chibi-tts（yamato 音色），在面板自己的 Worker 里合成。读音取自「実際の発音」模型，音调取自面板当前显示的那份，所以声音和图一致；合成不了时改用系统语音。它的音高下降常晚一拍，mio 音色更不准，所以不用。网站仍用系统语音
+- 朗读用 chibi-tts（yamato 音色），在面板自己的 Worker 里合成。读音取自「実際の発音」模型，音调取自面板当前显示的那份，所以声音和图一致；合成不了时改用系统语音。它的音高下降常晚一拍，mio 音色更不准，所以不用。设置页可以换成系统语音，默认 yamato。网站仍用系统语音
 - 选中的文字只在插件内部用消息传递，不放进网址：浏览器会把网址写进历史记录。密码框里的内容不读取
 - 历史记录（`history.html`）只存句子原文，存在 `chrome.storage`，最多 2000 条，只由 `background.js` 写；点一条就在旁边的面板里打开，可以复制、导出 txt、删除、关闭。不含日语的文字和无痕窗口不记
 - 面板先在看不见的地方排好内容，再一次出现（`panel.js` 的 `complete`、`overlay.js` 的 `show`）；切换读音时只有不同的部分有动画（`app.js` 的 `glide`）

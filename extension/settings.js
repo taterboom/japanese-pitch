@@ -1,9 +1,9 @@
 "use strict";
 /* The settings page: how to open the panel, and the switches. */
 (function () {
-  // Both switches are on unless turned off. icon.js, on every page, and background.js, which
-  // writes the history, go by what is kept here.
-  ["icon", "keep"].forEach(function (name) {
+  // The switches are on unless turned off. icon.js, on every page, background.js, which writes
+  // the history, and panel.js, for the voice that reads aloud, go by what is kept here.
+  ["icon", "keep", "voice"].forEach(function (name) {
     var toggle = document.getElementById(name);
     function set(value) { toggle.setAttribute("aria-checked", value === false ? "false" : "true"); }
     toggle.addEventListener("click", function () {
