@@ -217,8 +217,8 @@ button.token:not(.selected):hover { background: var(--fill); }
 /* The line through the dots (app.js draws it). The fall is heavier, the rise lighter: where the
    pitch falls is what the accent is, the rise at the start of a phrase comes by itself. */
 .contour { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.contour line, .legend .fall-sample line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
-.contour .fall, .legend .fall-sample line { stroke-width: 3; }
+.contour line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.contour .fall { stroke-width: 3; }
 .contour :is(.rise, .on) { opacity: .5; }
 /* The fall is drawn by the line. Its arrow stays in the text for a screen reader and for a copy
    of the row, and as a little air between the two morae. It shows only where a phrase wraps
@@ -230,15 +230,6 @@ button.token:not(.selected):hover { background: var(--fill); }
 .downstep.at-break { color: var(--accent-ink); }
 .punct { font-size: 19px; line-height: 27px; height: 27px; margin: 33px 0 8px; color: var(--ink-3); }
 .empty { color: var(--ink-2); }
-
-.legend {
-  display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center;
-  font-size: 12.5px; line-height: 1.4; color: var(--ink-2); margin-top: 16px;
-}
-.legend > span { display: inline-flex; align-items: center; }
-.legend .dot { margin-right: 5px; transform: none; }
-.legend .fall-sample { width: 22px; height: 12px; margin-right: 6px; overflow: visible; }
-.legend .phrase-sample { background: var(--fill); color: var(--ink); border-radius: 7px; padding: 1px 8px; margin-right: 6px; }
 
 /* ---------- words under the reading ---------- */
 .words { border-top: 1px solid var(--hairline); margin-top: 16px; padding-top: 14px; }

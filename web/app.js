@@ -288,7 +288,7 @@ var DICT_PREF = "pitchlab-dict"; // "1" once the visitor has loaded the dictiona
     return found;
   }
   function under() {
-    var below = [els.words].concat(Array.from(document.querySelectorAll(".legend")), CONFIG.inline ? els.inspector : []);
+    var below = [els.words].concat(CONFIG.inline ? els.inspector : []);
     var entry = Array.from(els.entry.children).filter(function (node) { return !node.classList.contains("caption"); });
     return {
       nodes: below.concat(entry), entry: entry.length,
