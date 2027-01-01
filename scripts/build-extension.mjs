@@ -5,7 +5,7 @@
 // content security policy allows no other source, so the extension cannot go online.
 // --zip also writes pitch-lab-extension-<version>.zip, the file for the stores.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { read, root, writeDictionary, writeEngine } from "./parts.mjs";
 import { writeVoice } from "./voice.mjs";
@@ -72,6 +72,8 @@ console.log(`dist-extension/ ${version}: ${execFileSync("du", ["-sh", out]).toSt
 if (process.argv.includes("--zip")) {
   const zip = resolve(root, `pitch-lab-extension-${version}.zip`);
   rmSync(zip, { force: true });
-  execFileSync("zip", ["-qr", "-X", zip, "."], { cwd: out });
+  // Windows has no zip, but its own tar writes one (Git's tar, first on the PATH there, does not).
+  if (process.platform === "win32") execFileSync(resolve(process.env.SystemRoot, "System32/tar.exe"), ["-a", "-cf", zip, ...readdirSync(out)], { cwd: out });
+  else execFileSync("zip", ["-qr", "-X", zip, "."], { cwd: out });
   console.log(`${zip}: ${execFileSync("du", ["-h", zip]).toString().split("\t")[0].trim()}`);
 }
